@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AlertCircle, ArrowRight, KeyRound, ShieldCheck, Sparkles, UserCheck, X } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 
 export function SignInModal({ onNavigate }: { onNavigate: (path: string) => void }) {
@@ -11,6 +12,7 @@ export function SignInModal({ onNavigate }: { onNavigate: (path: string) => void
     loginDemoAdmin,
     loginAdminPasscode,
   } = useAuth();
+  const shouldReduce = useReducedMotion();
 
   const [loadingRole, setLoadingRole] = useState<string | null>(null);
   const [googleNotice, setGoogleNotice] = useState(false);
@@ -77,13 +79,20 @@ export function SignInModal({ onNavigate }: { onNavigate: (path: string) => void
       aria-labelledby="motiva-signin-title"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#141414]/80 backdrop-blur-sm p-0 sm:p-4"
     >
-      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-[#F2EBDD] text-[#141414] border border-[#141414] p-5 sm:p-7 shadow-2xl">
+      <motion.div
+        initial={shouldReduce ? false : { y: 36, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+        className="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-[#F2EBDD] text-[#141414] border-t sm:border border-[#141414] rounded-t-2xl sm:rounded-none p-5 sm:p-7 pb-safe shadow-2xl"
+      >
+        <div className="sm:hidden w-10 h-1 bg-[#141414]/25 rounded-full mx-auto mb-4" />
+
         <div className="flex items-start justify-between gap-4 border-b border-[#141414]/15 pb-4">
           <div>
             <p className="text-xs font-mono uppercase tracking-widest text-[#547B70]">
               MOTIVA Access
             </p>
-            <h2 id="motiva-signin-title" className="mt-1 font-display text-2xl font-extrabold">
+            <h2 id="motiva-signin-title" className="mt-1 font-display text-xl sm:text-2xl font-extrabold">
               Your Creative Workspace
             </h2>
           </div>
@@ -91,13 +100,13 @@ export function SignInModal({ onNavigate }: { onNavigate: (path: string) => void
             type="button"
             onClick={closeAuthModal}
             aria-label="Close sign in dialog"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#141414]/20 hover:bg-[#141414] hover:text-[#F2EBDD] transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center border border-[#141414]/20 hover:bg-[#141414] hover:text-[#F2EBDD] transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="mt-4 text-sm leading-relaxed text-[#141414]/80">
+        <p className="mt-4 text-xs sm:text-sm leading-relaxed text-[#141414]/80">
           Public opportunity browsing never requires an account. Sign in to unlock personalised
           Creative DNA matching, saved deadlines, Playground progress, or editorial oversight.
         </p>
@@ -122,7 +131,7 @@ export function SignInModal({ onNavigate }: { onNavigate: (path: string) => void
               </span>
               <span>Continue with Google</span>
             </span>
-            <span className="text-xs font-mono text-[#141414]/60">
+            <span className="text-[11px] font-mono text-[#141414]/60">
               {authConfig?.googleAuthConfigured ? 'OAuth Ready' : 'Not Configured'}
             </span>
           </button>
@@ -143,16 +152,18 @@ export function SignInModal({ onNavigate }: { onNavigate: (path: string) => void
             type="button"
             onClick={handleDemoUser}
             disabled={loadingRole !== null}
-            className="w-full min-h-[52px] flex items-center justify-between bg-[#D0FF24] border border-[#141414] px-4 py-3 text-left text-sm font-bold text-[#141414] hover:bg-[#141414] hover:text-[#D0FF24] transition-colors disabled:opacity-60"
+            className="w-full min-h-[54px] flex items-center justify-between gap-2 bg-[#D0FF24] border border-[#141414] px-4 py-3 text-left text-sm font-bold text-[#141414] hover:bg-[#141414] hover:text-[#D0FF24] transition-colors disabled:opacity-60"
           >
-            <span className="flex items-center gap-3">
+            <span className="flex items-center gap-3 min-w-0">
               <UserCheck className="w-5 h-5 shrink-0" />
-              <span>
+              <span className="min-w-0">
                 <span className="block">
-                  {loadingRole === 'demo_user' ? 'Entering Demo Account...' : 'Explore with Demo Account'}
+                  {loadingRole === 'demo_user'
+                    ? 'Entering Demo Account...'
+                    : 'Explore with Demo Account'}
                 </span>
                 <span className="block text-[11px] font-normal opacity-80">
-                  Pre-loaded Accra Creative DNA, bookmarks, Matchmaker & Playground progress
+                  Pre-loaded Accra Creative DNA, bookmarks & Playground progress
                 </span>
               </span>
             </span>
@@ -166,35 +177,37 @@ export function SignInModal({ onNavigate }: { onNavigate: (path: string) => void
               closeAuthModal();
               onNavigate('/dna');
             }}
-            className="w-full min-h-[48px] flex items-center justify-between border border-[#141414] bg-[#141414] px-4 py-3 text-sm font-semibold text-[#F2EBDD] hover:bg-[#6548F5] transition-colors"
+            className="w-full min-h-[48px] flex items-center justify-between gap-2 border border-[#141414] bg-[#141414] px-4 py-3 text-left text-xs sm:text-sm font-semibold text-[#F2EBDD] hover:bg-[#6548F5] transition-colors"
           >
             <span className="flex items-center gap-3">
-              <Sparkles className="w-4 h-4 text-[#D0FF24]" />
+              <Sparkles className="w-4 h-4 text-[#D0FF24] shrink-0" />
               <span>Build My Own Creative DNA (No Registration)</span>
             </span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
         </div>
 
         {/* 4. Separate Demo Admin Option */}
         <div className="mt-6 pt-5 border-t border-[#141414]/15">
-          <p className="text-xs font-mono uppercase tracking-wider text-[#141414]/65">
-            Hackathon & Editorial Supervision
+          <p className="text-[11px] font-mono uppercase tracking-wider text-[#141414]/65">
+            Presentation & Editorial Supervision
           </p>
           <button
             type="button"
             onClick={handleDemoAdmin}
             disabled={loadingRole !== null}
-            className="mt-2.5 w-full min-h-[48px] flex items-center justify-between border border-[#6548F5] bg-[#6548F5]/10 px-4 py-3 text-left text-sm font-semibold text-[#141414] hover:bg-[#6548F5] hover:text-[#F2EBDD] transition-colors disabled:opacity-60"
+            className="mt-2.5 w-full min-h-[52px] flex items-center justify-between gap-2 border border-[#6548F5] bg-[#6548F5]/10 px-4 py-3 text-left text-sm font-semibold text-[#141414] hover:bg-[#6548F5] hover:text-[#F2EBDD] transition-colors disabled:opacity-60"
           >
-            <span className="flex items-center gap-3">
-              <ShieldCheck className="w-5 h-5 text-[#6548F5] group-hover:text-current shrink-0" />
-              <span>
+            <span className="flex items-center gap-3 min-w-0">
+              <ShieldCheck className="w-5 h-5 text-[#6548F5] shrink-0" />
+              <span className="min-w-0">
                 <span className="block">
-                  {loadingRole === 'demo_admin' ? 'Loading Demo Admin...' : 'Demo Admin (Isolated Sandbox)'}
+                  {loadingRole === 'demo_admin'
+                    ? 'Loading Demo Admin...'
+                    : 'Demo Admin (Presentation Sandbox)'}
                 </span>
                 <span className="block text-[11px] font-normal opacity-80">
-                  Test Editorial Desk, unverified queue, corrections & reports safely
+                  Isolated Editorial Desk for testing verification & reports
                 </span>
               </span>
             </span>
@@ -204,7 +217,7 @@ export function SignInModal({ onNavigate }: { onNavigate: (path: string) => void
           <button
             type="button"
             onClick={() => setShowAdminInput((v) => !v)}
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-mono text-[#141414]/70 hover:text-[#141414] underline underline-offset-4"
+            className="mt-3 min-h-[40px] inline-flex items-center gap-1.5 text-xs font-mono text-[#141414]/70 hover:text-[#141414] underline underline-offset-4"
           >
             <KeyRound className="w-3.5 h-3.5" />
             {showAdminInput ? 'Hide Editorial Passcode Login' : 'Editorial Staff Passcode Login'}
@@ -233,7 +246,7 @@ export function SignInModal({ onNavigate }: { onNavigate: (path: string) => void
             </form>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

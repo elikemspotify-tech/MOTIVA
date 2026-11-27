@@ -1,10 +1,10 @@
-import {
+import type {
   ActivityLog,
   CreativeDNA,
   Opportunity,
   PlaygroundChallenge,
   UserReport,
-} from '../types/motiva';
+} from '../types/motiva.js';
 
 export const MOTIVA_CHALLENGES: PlaygroundChallenge[] = [
   {

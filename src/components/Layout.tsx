@@ -1,5 +1,6 @@
 import React from 'react';
 import { Compass, Layers, LogOut, Sparkles, User } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 import { SignInModal } from './SignInModal';
 
@@ -13,15 +14,47 @@ export function Layout({
   children: React.ReactNode;
 }) {
   const { session, openAuthModal, logout } = useAuth();
+  const shouldReduce = useReducedMotion();
 
   const isActive = (prefix: string) =>
     prefix === '/' ? currentPath === '/' : currentPath.startsWith(prefix);
 
+  const bottomTabs = [
+    {
+      id: 'discover',
+      label: 'Discover',
+      path: '/discover',
+      active: isActive('/discover') || currentPath === '/' || isActive('/opportunities'),
+      icon: Compass,
+    },
+    {
+      id: 'playground',
+      label: 'Playground',
+      path: '/playground',
+      active: isActive('/playground'),
+      icon: Layers,
+    },
+    {
+      id: 'my-space',
+      label: 'My Space',
+      path: '/my-space',
+      active: isActive('/my-space'),
+      icon: Sparkles,
+    },
+    {
+      id: 'profile',
+      label: 'Profile',
+      path: '/profile',
+      active: isActive('/profile') || isActive('/dna'),
+      icon: User,
+    },
+  ];
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F2EBDD] text-[#141414] motiva-grain">
-      {/* Top Bar Contract: 3 clean zones (Wordmark — 5 nav links — 1 primary action) */}
-      <header className="sticky top-0 z-40 border-b border-[#141414]/15 bg-[#F2EBDD]/95 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-13 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
+    <div className="min-h-screen flex flex-col bg-[#F2EBDD] text-[#141414] motiva-grain overflow-x-hidden">
+      {/* Top Bar: Static on mobile to maximize scroll viewport; sticky on md+ desktop */}
+      <header className="md:sticky md:top-0 z-40 border-b border-[#141414]/15 bg-[#F2EBDD]/95 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Single-element brand wordmark */}
           <button
             type="button"
@@ -31,7 +64,7 @@ export function Layout({
             MOTIVA
           </button>
 
-          {/* Zone 2: 5 concise single-line text nav links (Desktop/Tablet) */}
+          {/* Zone 2: 5 concise single-line text nav links (Tablet & Desktop) */}
           <nav
             aria-label="Primary Navigation"
             className="hidden md:flex items-center gap-6 text-sm font-medium text-[#141414]/75"
@@ -40,7 +73,9 @@ export function Layout({
               type="button"
               onClick={() => onNavigate('/discover')}
               className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] ${
-                isActive('/discover') ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]' : ''
+                isActive('/discover')
+                  ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]'
+                  : ''
               }`}
             >
               Discover
@@ -49,7 +84,9 @@ export function Layout({
               type="button"
               onClick={() => onNavigate('/radar')}
               className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] ${
-                isActive('/radar') ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]' : ''
+                isActive('/radar')
+                  ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]'
+                  : ''
               }`}
             >
               Radar
@@ -58,7 +95,9 @@ export function Layout({
               type="button"
               onClick={() => onNavigate('/playground')}
               className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] ${
-                isActive('/playground') ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]' : ''
+                isActive('/playground')
+                  ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]'
+                  : ''
               }`}
             >
               Playground
@@ -67,7 +106,9 @@ export function Layout({
               type="button"
               onClick={() => onNavigate('/my-space')}
               className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] ${
-                isActive('/my-space') ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]' : ''
+                isActive('/my-space')
+                  ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]'
+                  : ''
               }`}
             >
               My Space
@@ -76,7 +117,9 @@ export function Layout({
               type="button"
               onClick={() => onNavigate('/admin')}
               className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] ${
-                isActive('/admin') ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]' : ''
+                isActive('/admin')
+                  ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]'
+                  : ''
               }`}
             >
               Editorial
@@ -88,8 +131,14 @@ export function Layout({
             {session ? (
               <button
                 type="button"
-                onClick={() => onNavigate(session.role === 'demo_admin' || session.role === 'admin' ? '/admin' : '/my-space')}
-                className="min-h-[40px] inline-flex items-center gap-2 border border-[#141414] bg-[#141414] px-3.5 py-2 text-xs font-semibold text-[#D0FF24] hover:bg-[#6548F5] hover:text-[#F2EBDD] transition-colors whitespace-nowrap shrink-0 max-w-[170px]"
+                onClick={() =>
+                  onNavigate(
+                    session.role === 'demo_admin' || session.role === 'admin'
+                      ? '/admin'
+                      : '/profile'
+                  )
+                }
+                className="min-h-[40px] inline-flex items-center gap-2 border border-[#141414] bg-[#141414] px-3 sm:px-3.5 py-2 text-xs font-semibold text-[#D0FF24] hover:bg-[#6548F5] hover:text-[#F2EBDD] transition-colors whitespace-nowrap shrink-0 max-w-[148px] sm:max-w-[180px]"
               >
                 <span className="truncate">{session.displayName}</span>
               </button>
@@ -106,7 +155,7 @@ export function Layout({
         </div>
       </header>
 
-      {/* Non-sticky Demo Mode Banner (never increases mobile sticky height!) */}
+      {/* Non-sticky Demo Mode Banner */}
       {session?.isDemo && (
         <div className="border-b border-[#141414] bg-[#D0FF24] text-[#141414] px-4 py-2">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -114,10 +163,10 @@ export function Layout({
               <span className="bg-[#141414] text-[#D0FF24] px-2 py-0.5 font-bold uppercase tracking-wider">
                 DEMO MODE
               </span>
-              <span>
+              <span className="leading-snug">
                 {session.role === 'demo_admin'
-                  ? 'Demo Admin Sandbox — edits are isolated from production records.'
-                  : 'Demo Creative Account (Kwame Mensah, Accra) — sample data isolated from production.'}
+                  ? 'Demo Admin Sandbox — isolated from production.'
+                  : 'Demo Account (Kwame Mensah, Accra) — isolated sample data.'}
               </span>
             </div>
             <div className="flex items-center gap-3">
@@ -127,7 +176,7 @@ export function Layout({
                   onClick={() => onNavigate('/admin')}
                   className="font-semibold underline underline-offset-4"
                 >
-                  Open Editorial Desk
+                  Editorial Desk
                 </button>
               )}
               <button
@@ -144,12 +193,12 @@ export function Layout({
       )}
 
       {/* Main Content */}
-      <main className="flex-1 pb-20 md:pb-0">{children}</main>
+      <main className="flex-1">{children}</main>
 
-      {/* Comprehensive Editorial Footer */}
+      {/* Comprehensive Editorial Footer (with safe spacing above mobile bottom nav) */}
       <footer className="border-t border-[#141414]/20 bg-[#141414] text-[#F2EBDD] pb-24 md:pb-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-[#F2EBDD]/15">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#F2EBDD]/15">
             <div className="md:col-span-5">
               <p className="font-display text-2xl font-extrabold tracking-tight text-[#D0FF24]">
                 MOTIVA
@@ -157,7 +206,7 @@ export function Layout({
               <p className="mt-2 text-xs font-mono uppercase tracking-widest text-[#C7A56B]">
                 DISCOVER. DEVELOP. ACTIVATE.
               </p>
-              <p className="mt-4 text-sm leading-relaxed text-[#F2EBDD]/75 max-w-md">
+              <p className="mt-3 text-sm leading-relaxed text-[#F2EBDD]/75 max-w-md">
                 An AI-powered creative opportunity and talent development ecosystem built for young
                 creatives in Ghana, across Africa, and globally.
               </p>
@@ -171,7 +220,7 @@ export function Layout({
                 <ul className="space-y-2.5 text-[#F2EBDD]/80">
                   <li>
                     <button type="button" onClick={() => onNavigate('/discover')} className="hover:text-[#D0FF24]">
-                      Discover Opportunities
+                      Discover
                     </button>
                   </li>
                   <li>
@@ -181,7 +230,7 @@ export function Layout({
                   </li>
                   <li>
                     <button type="button" onClick={() => onNavigate('/playground')} className="hover:text-[#D0FF24]">
-                      Creative Playground
+                      Playground
                     </button>
                   </li>
                   <li>
@@ -199,7 +248,7 @@ export function Layout({
                 <ul className="space-y-2.5 text-[#F2EBDD]/80">
                   <li>
                     <button type="button" onClick={() => onNavigate('/about')} className="hover:text-[#D0FF24]">
-                      About MOTIVA
+                      About
                     </button>
                   </li>
                   <li>
@@ -245,70 +294,52 @@ export function Layout({
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#F2EBDD]/55">
+          <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#F2EBDD]/55">
             <p>MOTIVA — Your Talent. Your Next Move.</p>
-            <p>MOTIVA verifies source provenance honestly and never fabricates opportunities.</p>
+            <p>Evidence-first verification. Zero fabricated opportunities.</p>
           </div>
         </div>
       </footer>
 
-      {/* Persistent Mobile Bottom Navigation Bar (4 destinations, respects safe areas) */}
+      {/* Persistent Mobile Bottom Navigation Bar (4 public destinations only, safe-area aware) */}
       <nav
         aria-label="Mobile Navigation"
         className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[#141414]/20 bg-[#F2EBDD]/95 backdrop-blur-md pb-safe"
       >
-        <div className="grid grid-cols-4 h-14 items-center">
-          <button
-            type="button"
-            onClick={() => onNavigate('/discover')}
-            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-              isActive('/discover') || currentPath === '/'
-                ? 'text-[#6548F5] font-semibold'
-                : 'text-[#141414]/70'
-            }`}
-          >
-            <Compass className="w-5 h-5" aria-hidden="true" />
-            <span>Discover</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('/playground')}
-            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-              isActive('/playground')
-                ? 'text-[#6548F5] font-semibold'
-                : 'text-[#141414]/70'
-            }`}
-          >
-            <Layers className="w-5 h-5" aria-hidden="true" />
-            <span>Playground</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('/my-space')}
-            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-              isActive('/my-space')
-                ? 'text-[#6548F5] font-semibold'
-                : 'text-[#141414]/70'
-            }`}
-          >
-            <Sparkles className="w-5 h-5" aria-hidden="true" />
-            <span>My Space</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => (session ? onNavigate('/dna') : openAuthModal())}
-            className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-              isActive('/dna') || isActive('/admin')
-                ? 'text-[#6548F5] font-semibold'
-                : 'text-[#141414]/70'
-            }`}
-          >
-            <User className="w-5 h-5" aria-hidden="true" />
-            <span>Profile</span>
-          </button>
+        <div className="grid grid-cols-4 h-[58px] items-center">
+          {bottomTabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <motion.button
+                key={tab.id}
+                type="button"
+                whileTap={shouldReduce ? undefined : { scale: 0.94 }}
+                onClick={() => onNavigate(tab.path)}
+                aria-current={tab.active ? 'page' : undefined}
+                className={`relative min-h-[48px] h-full flex flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
+                  tab.active
+                    ? 'text-[#141414] font-bold'
+                    : 'text-[#141414]/60 font-medium'
+                }`}
+              >
+                {tab.active && (
+                  <motion.span
+                    layoutId="mobile-bottom-nav-indicator"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute top-0 left-3 right-3 h-[3px] bg-[#6548F5]"
+                  />
+                )}
+                <Icon
+                  className={`w-5 h-5 transition-colors ${
+                    tab.active ? 'text-[#6548F5]' : 'text-[#141414]/60'
+                  }`}
+                  strokeWidth={tab.active ? 2.4 : 1.9}
+                  aria-hidden="true"
+                />
+                <span className="truncate max-w-full px-1">{tab.label}</span>
+              </motion.button>
+            );
+          })}
         </div>
       </nav>
 

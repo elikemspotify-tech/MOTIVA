@@ -186,19 +186,19 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
       {/* Creative DNA Profile Summary */}
-      <section className="border border-[#141414] bg-[#141414] text-[#F2EBDD] p-5 sm:p-8">
+      <section className="border border-[#141414] bg-[#141414] text-[#F2EBDD] p-4 sm:p-8 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-[#D0FF24]">
-              My Space · {session.isDemo ? 'Demo Creative Session' : 'Local Creator Session'}
+          <div className="min-w-0">
+            <p className="font-mono text-[11px] sm:text-xs uppercase tracking-widest text-[#D0FF24]">
+              My Space · {session.isDemo ? 'Demo Creative Session' : 'Creator Session'}
             </p>
-            <h1 className="mt-1 font-display text-2xl sm:text-4xl font-extrabold">
+            <h1 className="mt-1 font-display text-2xl sm:text-4xl font-extrabold break-words">
               {dna?.displayName || session.displayName}
             </h1>
             {dna && (
-              <p className="mt-1.5 text-sm text-[#F2EBDD]/75">
+              <p className="mt-1.5 text-xs sm:text-sm text-[#F2EBDD]/75 break-words">
                 {dna.location}, {dna.country} · {dna.experienceLevel} · Prefers {dna.preferredFormat}
               </p>
             )}
@@ -206,26 +206,28 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
           <button
             type="button"
             onClick={() => onNavigate('/dna')}
-            className="min-h-[44px] inline-flex items-center gap-2 border border-[#F2EBDD]/35 px-4 py-2 text-xs font-semibold text-[#F2EBDD] hover:border-[#D0FF24] hover:text-[#D0FF24] self-start"
+            className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-[#F2EBDD]/35 px-4 py-2 text-xs font-semibold text-[#F2EBDD] hover:border-[#D0FF24] hover:text-[#D0FF24]"
           >
-            <Edit3 className="w-4 h-4" />
+            <Edit3 className="w-4 h-4 shrink-0" />
             Edit Creative DNA
           </button>
         </div>
 
         {dna ? (
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5 border-t border-[#F2EBDD]/15 pt-5 text-xs sm:text-sm">
-            <div>
+          <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-[#F2EBDD]/15 pt-4 text-xs sm:text-sm">
+            <div className="min-w-0">
               <p className="font-mono text-[11px] uppercase text-[#C7A56B]">Disciplines</p>
-              <p className="mt-1 text-[#F2EBDD]/90">{dna.interests.join(' · ')}</p>
+              <p className="mt-1 text-[#F2EBDD]/90 break-words">{dna.interests.join(' · ')}</p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="font-mono text-[11px] uppercase text-[#C7A56B]">Core Skills</p>
-              <p className="mt-1 text-[#F2EBDD]/90">{dna.skills.join(' · ')}</p>
+              <p className="mt-1 text-[#F2EBDD]/90 break-words">{dna.skills.join(' · ')}</p>
             </div>
-            <div>
-              <p className="font-mono text-[11px] uppercase text-[#C7A56B]">Active Goals</p>
-              <p className="mt-1 text-[#F2EBDD]/90">{dna.goals[0] || 'Explore open calls'}</p>
+            <div className="min-w-0">
+              <p className="font-mono text-[11px] uppercase text-[#C7A56B]">Active Goal</p>
+              <p className="mt-1 text-[#F2EBDD]/90 break-words">
+                {dna.goals[0] || 'Explore open calls'}
+              </p>
             </div>
           </div>
         ) : (
@@ -233,7 +235,7 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
             <button
               type="button"
               onClick={() => onNavigate('/dna')}
-              className="min-h-[44px] bg-[#D0FF24] text-[#141414] px-5 text-xs font-bold"
+              className="min-h-[44px] w-full sm:w-auto bg-[#D0FF24] text-[#141414] px-5 text-xs font-bold"
             >
               Complete Creative DNA Setup
             </button>
@@ -241,28 +243,58 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
         )}
       </section>
 
+      {/* Mobile Quick Deadlines Strip (immediately visible on phones before long sections) */}
+      {upcomingDeadlines.length > 0 && (
+        <section className="lg:hidden border border-[#141414]/20 bg-white p-4 space-y-2.5 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-base font-bold flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-[#FF6848] shrink-0" aria-hidden="true" />
+              Upcoming Deadlines ({upcomingDeadlines.length})
+            </h2>
+          </div>
+          <ul className="divide-y divide-[#141414]/10 text-xs">
+            {upcomingDeadlines.slice(0, 3).map((o) => (
+              <li key={o.id} className="py-2">
+                <button
+                  type="button"
+                  onClick={() => onNavigate(`/opportunities/${o.id}`)}
+                  className="w-full min-h-[40px] flex items-center justify-between gap-3 text-left"
+                >
+                  <span className="font-semibold text-[#141414] line-clamp-1 min-w-0">
+                    {o.title}
+                  </span>
+                  <span className="font-mono font-bold tabular-nums text-[#FF6848] shrink-0">
+                    {o.deadline}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* AI Opportunity Matchmaker */}
-      <section className="border border-[#141414]/20 bg-white p-5 sm:p-7">
+      <section className="border border-[#141414]/20 bg-white p-4 sm:p-7 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <p className="font-mono text-xs uppercase tracking-widest text-[#6548F5]">
               Gemini Intelligence
             </p>
-            <h2 className="mt-1 font-display text-2xl font-extrabold">
+            <h2 className="mt-1 font-display text-xl sm:text-2xl font-extrabold">
               AI Opportunity Matchmaker
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#141414]/75">
-              Compares your Creative DNA against actual active database opportunities—separating
-              topical relevance from verified eligibility, with zero invented percentages.
+            <p className="mt-1 text-xs sm:text-sm text-[#141414]/75 leading-relaxed">
+              Compares your Creative DNA against active listings—separating topical relevance from
+              verified eligibility, with zero invented percentages.
             </p>
           </div>
           <button
             type="button"
             onClick={runMatchmaker}
             disabled={matching || !dna}
-            className="min-h-[48px] inline-flex items-center gap-2 bg-[#6548F5] px-5 text-xs sm:text-sm font-bold text-[#F2EBDD] hover:bg-[#141414] transition-colors disabled:opacity-50 whitespace-nowrap self-start sm:self-auto"
+            className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#6548F5] px-5 text-xs sm:text-sm font-bold text-[#F2EBDD] hover:bg-[#141414] transition-colors disabled:opacity-50 whitespace-nowrap"
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-4 h-4 shrink-0" />
             {matching ? 'Analysing Fit...' : 'Match Real Opportunities'}
           </button>
         </div>
@@ -274,7 +306,7 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
             {matches.map((m) => (
               <div
                 key={m.opportunityId}
-                className="border border-[#141414]/20 bg-[#F2EBDD]/40 p-4 sm:p-5 space-y-3"
+                className="border border-[#141414]/20 bg-[#F2EBDD]/40 p-4 sm:p-5 space-y-3 min-w-0"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -293,43 +325,55 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
                   </button>
                 </div>
 
-                <div>
-                  <h3 className="font-display text-lg font-bold">{m.opportunityTitle}</h3>
-                  <p className="text-xs font-semibold text-[#141414]/70">{m.organisation}</p>
+                <div className="min-w-0">
+                  <h3 className="font-display text-base sm:text-lg font-bold break-words">
+                    {m.opportunityTitle}
+                  </h3>
+                  <p className="text-xs font-semibold text-[#141414]/70 break-words">
+                    {m.organisation}
+                  </p>
                 </div>
 
-                <p className="text-xs sm:text-sm text-[#141414]/85">{m.whyRelevant}</p>
+                <p className="text-xs sm:text-sm text-[#141414]/85 break-words">{m.whyRelevant}</p>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-2 border-t border-[#141414]/10">
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-mono uppercase text-[11px] text-[#547B70] font-semibold">
                       Appears Satisfied
                     </p>
                     <ul className="mt-1 space-y-0.5 list-disc pl-4">
                       {m.satisfiedEligibility.map((s, i) => (
-                        <li key={i}>{s}</li>
+                        <li key={i} className="break-words">
+                          {s}
+                        </li>
                       ))}
                     </ul>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-mono uppercase text-[11px] text-[#FF6848] font-semibold">
                       Unknown / Check Source
                     </p>
                     <ul className="mt-1 space-y-0.5 list-disc pl-4">
                       {m.unknownRequirements.length > 0 ? (
-                        m.unknownRequirements.map((u, i) => <li key={i}>{u}</li>)
+                        m.unknownRequirements.map((u, i) => (
+                          <li key={i} className="break-words">
+                            {u}
+                          </li>
+                        ))
                       ) : (
                         <li>None noted</li>
                       )}
                     </ul>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-mono uppercase text-[11px] text-[#6548F5] font-semibold">
                       Preparation Actions
                     </p>
                     <ul className="mt-1 space-y-0.5 list-disc pl-4">
                       {m.preparationSteps.map((p, i) => (
-                        <li key={i}>{p}</li>
+                        <li key={i} className="break-words">
+                          {p}
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -341,24 +385,24 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
       </section>
 
       {/* Saved Opportunities & Upcoming Deadlines */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <section className="lg:col-span-8 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-bold flex items-center gap-2">
-              <Bookmark className="w-5 h-5 text-[#6548F5]" />
-              Saved Opportunities ({savedOpps.length})
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+        <section className="lg:col-span-8 space-y-4 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-xl sm:text-2xl font-bold flex items-center gap-2">
+              <Bookmark className="w-5 h-5 text-[#6548F5] shrink-0" />
+              Saved ({savedOpps.length})
             </h2>
             <button
               type="button"
               onClick={() => onNavigate('/discover')}
-              className="text-xs font-semibold underline underline-offset-4"
+              className="min-h-[40px] text-xs font-semibold underline underline-offset-4"
             >
               Explore more
             </button>
           </div>
 
           {savedOpps.length === 0 ? (
-            <div className="border border-[#141414]/20 bg-white p-6 text-sm text-[#141414]/75">
+            <div className="border border-[#141414]/20 bg-white p-5 text-sm text-[#141414]/75">
               You have not saved any opportunities yet. Bookmark listings from Discover to track
               their deadlines here.
             </div>
@@ -371,8 +415,8 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
           )}
         </section>
 
-        <aside className="lg:col-span-4 space-y-6">
-          <div className="border border-[#141414]/20 bg-white p-5">
+        <aside className="lg:col-span-4 space-y-5 min-w-0">
+          <div className="hidden lg:block border border-[#141414]/20 bg-white p-5">
             <h3 className="font-display text-lg font-bold flex items-center gap-2">
               <Calendar className="w-4 h-4 text-[#FF6848]" />
               Upcoming Deadlines
@@ -402,21 +446,27 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
           </div>
 
           {/* Playground Progress */}
-          <div className="border border-[#141414]/20 bg-white p-5">
+          <div className="border border-[#141414]/20 bg-white p-4 sm:p-5">
             <h3 className="font-display text-lg font-bold flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#547B70]" />
+              <Layers className="w-4 h-4 text-[#547B70] shrink-0" />
               Playground Progress
             </h3>
-            <div className="mt-3 space-y-2.5 text-xs">
+            <div className="mt-3 space-y-3 text-xs">
               {MOTIVA_CHALLENGES.map((ch) => {
                 const p = session.playgroundProgress[ch.id];
                 const doneCount = p?.completedChecklistIndices?.length || 0;
+                const pct = Math.round((doneCount / ch.checklist.length) * 100);
                 return (
-                  <div key={ch.id} className="flex items-center justify-between gap-2">
-                    <span className="truncate font-medium">{ch.title}</span>
-                    <span className="font-mono tabular-nums text-[#141414]/65 shrink-0">
-                      {doneCount}/{ch.checklist.length}
-                    </span>
+                  <div key={ch.id} className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate font-medium min-w-0">{ch.title}</span>
+                      <span className="font-mono tabular-nums text-[#141414]/65 shrink-0">
+                        {doneCount}/{ch.checklist.length}
+                      </span>
+                    </div>
+                    <div className="h-1 w-full bg-[#141414]/10 overflow-hidden">
+                      <div className="h-full bg-[#547B70]" style={{ width: `${pct}%` }} />
+                    </div>
                   </div>
                 );
               })}
@@ -424,16 +474,16 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
             <button
               type="button"
               onClick={() => onNavigate('/playground')}
-              className="mt-4 w-full min-h-[42px] bg-[#141414] text-[#F2EBDD] text-xs font-semibold"
+              className="mt-4 w-full min-h-[44px] bg-[#141414] text-[#F2EBDD] text-xs font-semibold hover:bg-[#547B70] transition-colors"
             >
               Open Playground
             </button>
           </div>
 
           {recentOpps.length > 0 && (
-            <div className="border border-[#141414]/20 bg-white p-5">
+            <div className="border border-[#141414]/20 bg-white p-4 sm:p-5">
               <h3 className="font-display text-lg font-bold flex items-center gap-2">
-                <Compass className="w-4 h-4 text-[#C7A56B]" />
+                <Compass className="w-4 h-4 text-[#C7A56B] shrink-0" />
                 Recently Viewed
               </h3>
               <ul className="mt-3 space-y-2 text-xs">
@@ -442,7 +492,7 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
                     <button
                       type="button"
                       onClick={() => onNavigate(`/opportunities/${r.id}`)}
-                      className="text-left font-medium hover:text-[#6548F5] underline underline-offset-4"
+                      className="min-h-[36px] text-left font-medium hover:text-[#6548F5] underline underline-offset-4 break-words"
                     >
                       {r.title}
                     </button>
@@ -455,12 +505,12 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
       </div>
 
       {/* Growth Map (Practical Suggestions) */}
-      <section className="border border-[#141414]/20 bg-white p-5 sm:p-7">
+      <section className="border border-[#141414]/20 bg-white p-4 sm:p-7 min-w-0">
         <p className="font-mono text-xs uppercase tracking-widest text-[#547B70]">
           Growth Map · Practical Suggestions
         </p>
-        <h2 className="mt-1 font-display text-2xl font-extrabold flex items-center gap-2">
-          <MapIcon className="w-5 h-5 text-[#547B70]" />
+        <h2 className="mt-1 font-display text-xl sm:text-2xl font-extrabold flex items-center gap-2">
+          <MapIcon className="w-5 h-5 text-[#547B70] shrink-0" />
           Your Suggested Next Steps
         </h2>
         <p className="mt-1 text-xs sm:text-sm text-[#141414]/75">
@@ -468,21 +518,23 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
           fabricated programme or guaranteed outcome.
         </p>
 
-        <div className="mt-5 grid grid-cols-1 md:grid-cols-5 gap-3">
+        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {growthSteps.map((item) => (
             <div
               key={item.step}
-              className="border border-[#141414]/20 bg-[#F2EBDD]/40 p-4 flex flex-col justify-between"
+              className="border border-[#141414]/20 bg-[#F2EBDD]/40 p-4 flex flex-col justify-between min-w-0"
             >
               <div>
                 <p className="font-mono text-xs font-bold text-[#6548F5]">{item.step}</p>
-                <p className="mt-1.5 font-display font-bold text-sm leading-snug">{item.title}</p>
-                <p className="mt-2 text-xs text-[#141414]/70">{item.note}</p>
+                <p className="mt-1.5 font-display font-bold text-sm leading-snug break-words">
+                  {item.title}
+                </p>
+                <p className="mt-2 text-xs text-[#141414]/70 break-words">{item.note}</p>
               </div>
               <button
                 type="button"
                 onClick={item.action}
-                className="mt-4 min-h-[38px] text-left text-xs font-bold underline underline-offset-4 hover:text-[#6548F5]"
+                className="mt-4 min-h-[40px] text-left text-xs font-bold underline underline-offset-4 hover:text-[#6548F5]"
               >
                 {item.actionLabel}
               </button>
@@ -492,14 +544,14 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
       </section>
 
       {/* AI Creative Coach */}
-      <section className="border border-[#141414] bg-[#141414] text-[#F2EBDD] p-5 sm:p-7">
+      <section className="border border-[#141414] bg-[#141414] text-[#F2EBDD] p-4 sm:p-7 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <p className="font-mono text-xs uppercase tracking-widest text-[#D0FF24]">
               Gemini Creative Coach
             </p>
-            <h2 className="mt-1 font-display text-2xl font-bold flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-[#D0FF24]" />
+            <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-[#D0FF24] shrink-0" />
               Prepare Bios, Statements & Pitches Honestly
             </h2>
           </div>
@@ -507,7 +559,7 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
             value={coachMode}
             onChange={(e) => setCoachMode(e.target.value)}
             aria-label="Coaching focus"
-            className="min-h-[44px] bg-[#222] border border-[#F2EBDD]/25 px-3 text-xs sm:text-sm text-[#F2EBDD]"
+            className="min-h-[46px] w-full sm:w-auto bg-[#222] border border-[#F2EBDD]/25 px-3 text-xs sm:text-sm text-[#F2EBDD]"
           >
             <option>Artist Bio</option>
             <option>Personal Statement</option>
@@ -530,14 +582,14 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
           <button
             type="submit"
             disabled={coaching || !coachPrompt.trim()}
-            className="min-h-[46px] bg-[#D0FF24] px-6 text-xs sm:text-sm font-bold text-[#141414] hover:bg-[#F2EBDD] transition-colors disabled:opacity-50"
+            className="min-h-[48px] w-full sm:w-auto bg-[#D0FF24] px-6 text-xs sm:text-sm font-bold text-[#141414] hover:bg-[#F2EBDD] transition-colors disabled:opacity-50"
           >
             {coaching ? 'Coaching...' : `Get ${coachMode} Guidance`}
           </button>
         </form>
 
         {coachReply && (
-          <div className="mt-5 pt-5 border-t border-[#F2EBDD]/15 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap text-[#F2EBDD]/90">
+          <div className="mt-5 pt-5 border-t border-[#F2EBDD]/15 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap text-[#F2EBDD]/90 break-words">
             {coachReply}
           </div>
         )}

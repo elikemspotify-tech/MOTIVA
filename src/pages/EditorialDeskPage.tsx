@@ -344,10 +344,12 @@ export function EditorialDeskPage({
       {/* TAB: OVERVIEW */}
       {activeTab === '/admin' && data && (
         <div className="mt-6 space-y-8">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-            <div className="border border-[#141414]/20 bg-white p-4">
-              <p className="font-mono text-[11px] uppercase text-[#141414]/60">Total Discovered</p>
-              <p className="mt-1 font-display text-3xl font-extrabold tabular-nums">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="border border-[#141414]/20 bg-white p-3.5 sm:p-4 min-w-0">
+              <p className="font-mono text-[10px] sm:text-[11px] uppercase text-[#141414]/60 break-words">
+                Total Discovered
+              </p>
+              <p className="mt-1 font-display text-2xl sm:text-3xl font-extrabold tabular-nums">
                 {data.counts.total}
               </p>
             </div>
@@ -514,7 +516,7 @@ export function EditorialDeskPage({
       {activeTab === '/admin/opportunities' && (
         <div className="mt-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {(['all', 'active', 'expired', 'archived'] as const).map((f) => (
                 <button
                   key={f}
@@ -719,28 +721,30 @@ export function EditorialDeskPage({
 
       {/* TAB: SETTINGS */}
       {activeTab === '/admin/settings' && data && (
-        <div className="mt-6 border border-[#141414]/20 bg-white p-6 space-y-4 text-sm">
+        <div className="mt-6 border border-[#141414]/20 bg-white p-4 sm:p-6 space-y-4 text-sm min-w-0">
           <h2 className="font-display text-xl font-bold">System & Publishing Architecture</h2>
           <dl className="divide-y divide-[#141414]/15 border-t border-b border-[#141414]/15 text-xs sm:text-sm">
-            <div className="py-3 flex justify-between gap-4">
+            <div className="py-3 flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
               <dt className="font-semibold">Storage Adapter Mode</dt>
-              <dd className="font-mono">{data.persistenceMode}</dd>
+              <dd className="font-mono break-words">{data.persistenceMode}</dd>
             </div>
-            <div className="py-3 flex justify-between gap-4">
+            <div className="py-3 flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
               <dt className="font-semibold">Session Isolation</dt>
-              <dd className="font-mono">
+              <dd className="font-mono break-words">
                 {data.isDemoSandbox ? 'Isolated Demo Admin Sandbox' : 'Production Store'}
               </dd>
             </div>
-            <div className="py-3 flex justify-between gap-4">
+            <div className="py-3 flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
               <dt className="font-semibold">Gemini Radar Grounding</dt>
-              <dd className="font-mono">
+              <dd className="font-mono break-words">
                 {authConfig?.geminiConfigured ? 'Configured Server-Side' : 'Missing GEMINI_API_KEY'}
               </dd>
             </div>
-            <div className="py-3 flex justify-between gap-4">
+            <div className="py-3 flex flex-col sm:flex-row sm:justify-between gap-1 sm:gap-4">
               <dt className="font-semibold">Auto-Publishing Policy</dt>
-              <dd>Verified & Verifiable auto-publish; Unverified held internally.</dd>
+              <dd className="break-words">
+                Verified & Verifiable auto-publish; Unverified held internally.
+              </dd>
             </div>
           </dl>
         </div>
@@ -770,7 +774,7 @@ export function EditorialDeskPage({
                 className="mt-1 w-full min-h-[42px] border border-[#141414]/25 bg-white px-3"
               />
             </label>
-            <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <label className="block">
                 <span className="font-mono uppercase">Deadline</span>
                 <input

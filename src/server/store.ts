@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import {
+import type {
   ActivityLog,
   ChallengeProgress,
   CreativeDNA,
@@ -13,14 +13,14 @@ import {
   UserReport,
   UserSession,
   VerificationStatus,
-} from '../types/motiva';
+} from '../types/motiva.js';
 import {
   MOTIVA_CHALLENGES,
   SEED_ACTIVITY_LOGS,
   SEED_DEMO_CREATIVE_DNA,
   SEED_OPPORTUNITIES,
   SEED_REPORTS,
-} from './seedData';
+} from './seedData.js';
 
 interface PersistedDatabase {
   opportunities: Opportunity[];
@@ -49,8 +49,29 @@ interface DemoSandbox {
   playgroundProgress: Record<string, ChallengeProgress>;
 }
 
-const SESSION_SECRET =
-  process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+function resolveSessionSecret(): string {
+  if (process.env.SESSION_SECRET) {
+    return process.env.SESSION_SECRET;
+  }
+  // In serverless environments (e.g., Vercel) multiple function instances must validate
+  // tokens issued by other instances even when SESSION_SECRET is not explicitly configured.
+  const runtimeSeed = [
+    process.env.VERCEL_DEPLOYMENT_ID,
+    process.env.VERCEL_PROJECT_ID,
+    process.env.VERCEL_GIT_REPO_ID,
+    process.env.VERCEL_URL,
+    process.env.GEMINI_API_KEY,
+    process.env.VERCEL ? process.cwd() : '',
+  ]
+    .filter(Boolean)
+    .join('|');
+  if (runtimeSeed) {
+    return crypto.createHash('sha256').update(runtimeSeed).digest('hex');
+  }
+  return crypto.randomBytes(32).toString('hex');
+}
+
+const SESSION_SECRET = resolveSessionSecret();
 
 const DB_DIR = path.resolve(process.cwd(), '.data');
 const DB_FILE = path.join(DB_DIR, 'motiva-db.json');
@@ -143,6 +164,11 @@ function loadInitialDatabase(): PersistedDatabase {
     activityLogs: clone(SEED_ACTIVITY_LOGS),
     localUsers: {},
   };
+
+  if (process.env.VERCEL) {
+    persistenceMode = 'memory-fallback';
+    return defaultDb;
+  }
 
   try {
     if (fs.existsSync(DB_FILE)) {
@@ -375,8 +401,18 @@ export function getSessionFromToken(token: string | undefined): UserSession | nu
     };
   }
 
-  const user = db.localUsers[payload.uid];
-  if (!user) return null;
+  let user = db.localUsers[payload.uid];
+  if (!user) {
+    user = {
+      userId: payload.uid,
+      displayName: payload.displayName,
+      creativeDNA: null,
+      bookmarks: [],
+      recentlyViewed: [],
+      playgroundProgress: {},
+    };
+    db.localUsers[payload.uid] = user;
+  }
   return {
     token: token!,
     userId: user.userId,

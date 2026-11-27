@@ -11,6 +11,7 @@ import { HomePage } from './pages/HomePage';
 import { MySpacePage } from './pages/MySpacePage';
 import { OpportunityDetailPage } from './pages/OpportunityDetailPage';
 import { PlaygroundPage } from './pages/PlaygroundPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { RadarPage } from './pages/RadarPage';
 import { SubmitOpportunityPage } from './pages/SubmitOpportunityPage';
 
@@ -56,6 +57,9 @@ function MotivaRouter() {
     }
     if (pathname === '/dna') {
       return <CreativeDNAPage onNavigate={navigate} />;
+    }
+    if (pathname === '/profile') {
+      return <ProfilePage onNavigate={navigate} />;
     }
     if (pathname === '/my-space') {
       return <MySpacePage onNavigate={navigate} />;

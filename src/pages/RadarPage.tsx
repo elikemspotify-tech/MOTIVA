@@ -178,18 +178,18 @@ export function RadarPage({ onNavigate }: { onNavigate: (path: string) => void }
           </div>
 
           {result.groundingUrls.length > 0 && (
-            <div className="border border-[#141414]/20 bg-white p-4">
+            <div className="border border-[#141414]/20 bg-white p-4 min-w-0">
               <p className="font-mono text-xs uppercase tracking-wider text-[#547B70]">
                 Live Google Search Grounding Sources ({result.groundingUrls.length})
               </p>
               <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 {result.groundingUrls.map((g, i) => (
-                  <li key={i} className="truncate">
+                  <li key={i} className="min-w-0 overflow-hidden">
                     <a
                       href={g.uri}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[#6548F5] hover:underline"
+                      className="inline-flex items-center gap-1 text-[#6548F5] hover:underline max-w-full"
                     >
                       <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">{g.title || g.uri}</span>
@@ -211,7 +211,7 @@ export function RadarPage({ onNavigate }: { onNavigate: (path: string) => void }
               result.results.map(({ opportunity, disposition }) => (
                 <div
                   key={opportunity.id}
-                  className="border border-[#141414]/20 bg-white p-5 space-y-3"
+                  className="border border-[#141414]/20 bg-white p-4 sm:p-5 space-y-3 min-w-0"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <ReliabilityStamp

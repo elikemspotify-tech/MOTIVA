@@ -258,9 +258,9 @@ export function SubmitOpportunityPage({ onNavigate }: { onNavigate: (path: strin
           <button
             type="submit"
             disabled={submitting}
-            className="min-h-[48px] inline-flex items-center gap-2 bg-[#141414] px-6 text-sm font-bold text-[#D0FF24] hover:bg-[#6548F5] hover:text-[#F2EBDD] transition-colors disabled:opacity-60"
+            className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#141414] px-6 text-sm font-bold text-[#D0FF24] hover:bg-[#6548F5] hover:text-[#F2EBDD] transition-colors disabled:opacity-60"
           >
-            <Send className="w-4 h-4" />
+            <Send className="w-4 h-4 shrink-0" />
             {submitting ? 'Investigating with Gemini Search...' : 'Submit for Investigation'}
           </button>
         </form>

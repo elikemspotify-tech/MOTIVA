@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
-import {
+import type {
   CreativeDNA,
   Discipline,
   ExperienceLevel,
@@ -10,8 +10,8 @@ import {
   PlaygroundChallenge,
   RemoteStatus,
   VerificationStatus,
-} from '../types/motiva';
-import { computeExpiryStatus, validateExternalUrl } from './store';
+} from '../types/motiva.js';
+import { computeExpiryStatus, validateExternalUrl } from './store.js';
 
 function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
