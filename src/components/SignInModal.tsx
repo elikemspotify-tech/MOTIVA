@@ -9,6 +9,9 @@ export function SignInModal({ onNavigate }: { onNavigate: (path: string) => void
     isAuthModalOpen,
     closeAuthModal,
     authConfig,
+    googleAuthReady,
+    firebaseMismatchMessage,
+    loginWithGoogle,
     loginDemoUser,
     loginDemoAdmin,
     loginAdminPasscode,
@@ -30,13 +33,26 @@ export function SignInModal({ onNavigate }: { onNavigate: (path: string) => void
     return () => window.removeEventListener('keydown', handleKey);
   }, [isAuthModalOpen, closeAuthModal]);
 
-  const handleGoogleClick = () => {
+  const handleGoogleClick = async () => {
     setError(null);
-    if (!authConfig?.googleAuthConfigured) {
-      setGoogleNotice((v) => !v);
+    setGoogleNotice(false);
+    if (firebaseMismatchMessage) {
+      setError(firebaseMismatchMessage);
       return;
     }
-    setGoogleNotice(true);
+    if (!googleAuthReady) {
+      setGoogleNotice(true);
+      return;
+    }
+    setLoadingRole('google');
+    try {
+      await loginWithGoogle();
+      onNavigate('/my-space');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to sign in with Google.');
+    } finally {
+      setLoadingRole(null);
+    }
   };
 
   const handleDemoUser = async () => {
@@ -147,29 +163,38 @@ export function SignInModal({ onNavigate }: { onNavigate: (path: string) => void
                 type="button"
                 whileTap={shouldReduce ? undefined : { scale: 0.985 }}
                 onClick={handleGoogleClick}
-                className="w-full min-h-[48px] flex items-center justify-between border border-[#141414] bg-white px-4 py-3 text-sm font-semibold text-[#141414] hover:bg-[#F2EBDD] transition-colors"
+                disabled={loadingRole !== null}
+                className="w-full min-h-[48px] flex items-center justify-between border border-[#141414] bg-white px-4 py-3 text-sm font-semibold text-[#141414] hover:bg-[#F2EBDD] transition-colors disabled:opacity-60"
               >
                 <span className="flex items-center gap-3">
                   <span className="w-5 h-5 flex items-center justify-center font-display font-bold text-[#6548F5]">
                     G
                   </span>
-                  <span>Continue with Google</span>
+                  <span>
+                    {loadingRole === 'google'
+                      ? 'Signing in with Google...'
+                      : 'Continue with Google'}
+                  </span>
                 </span>
                 <span className="text-[11px] font-mono text-[#141414]/60">
-                  {authConfig?.googleAuthConfigured ? 'OAuth Ready' : 'Not Configured'}
+                  {firebaseMismatchMessage
+                    ? 'Config Mismatch'
+                    : googleAuthReady
+                    ? 'Google OAuth'
+                    : 'Not Configured'}
                 </span>
               </motion.button>
 
               <ExpandableSection isOpen={googleNotice}>
                 <div className="border border-[#141414]/25 bg-[#141414]/5 p-3.5 text-xs leading-relaxed text-[#141414]">
                   <p className="font-semibold">
-                    Google Sign-In is not provisioned in this environment.
+                    Google Sign-In is not configured in this deployment.
                   </p>
                   <p className="mt-1 text-[#141414]/75">
-                    Firebase Authentication was not enabled for this workspace, so MOTIVA will never
-                    fake a Google login. Use <strong>Explore with Demo Account</strong> below for
-                    instant pre-populated access, or build your own Creative DNA without
-                    registering.
+                    Add your Firebase Web configuration (<code>VITE_FIREBASE_*</code> environment
+                    variables or <code>firebase-applet-config.json</code>) to enable Google Sign-In.
+                    Meanwhile, use <strong>Explore with Demo Account</strong> below for instant
+                    access.
                   </p>
                 </div>
               </ExpandableSection>

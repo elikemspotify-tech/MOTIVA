@@ -8,6 +8,7 @@ import {
   computeExpiryStatus,
   createDemoSession,
   createLocalCreatorSession,
+  createOrResumeGoogleUserSession,
   createProductionAdminSession,
   createUserReport,
   getAdminOverview,
@@ -24,6 +25,10 @@ import {
   upsertDiscoveredOpportunity,
   validateExternalUrl,
 } from './store.js';
+import {
+  getFirebaseServerConfigStatus,
+  verifyFirebaseIdToken,
+} from './firebaseAuth.js';
 import {
   TARGETED_RADAR_STRATEGIES,
   brainstormChallengeWithGemini,
@@ -88,8 +93,11 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.get('/api/auth/config', (_req, res) => {
+  const firebaseStatus = getFirebaseServerConfigStatus();
   res.json({
-    googleAuthConfigured: Boolean(process.env.GOOGLE_CLIENT_ID || process.env.FIREBASE_PROJECT_ID),
+    googleAuthConfigured: Boolean(firebaseStatus.projectId),
+    firebaseProjectId: firebaseStatus.projectId,
+    firebaseEnvMismatch: firebaseStatus.envMismatch,
     adminPasscodeConfigured: Boolean(process.env.ADMIN_PASSCODE),
     geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
     persistenceMode: getPersistenceMode(),
@@ -119,6 +127,28 @@ app.post('/api/auth/local-creator', (req, res) => {
   const dna = req.body?.creativeDNA as CreativeDNA | undefined;
   const session = createLocalCreatorSession(dna);
   res.json({ session });
+});
+
+app.post('/api/auth/firebase', async (req, res) => {
+  const idToken = typeof req.body?.idToken === 'string' ? req.body.idToken.trim() : '';
+  if (!idToken) {
+    res.status(400).json({ error: 'Firebase ID token is required.' });
+    return;
+  }
+  try {
+    const verified = await verifyFirebaseIdToken(idToken);
+    const session = createOrResumeGoogleUserSession({
+      uid: verified.uid,
+      email: verified.email,
+      displayName: verified.displayName,
+      photoUrl: verified.photoUrl,
+    });
+    res.json({ session });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Firebase authentication failed.';
+    const status = message.includes('not configured') ? 503 : 401;
+    res.status(status).json({ error: message });
+  }
 });
 
 app.post('/api/auth/admin-login', (req, res) => {

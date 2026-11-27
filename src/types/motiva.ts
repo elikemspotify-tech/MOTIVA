@@ -159,7 +159,13 @@ export interface ActivityLog {
   timestamp: string;
 }
 
-export type SessionRole = 'guest' | 'demo_user' | 'demo_admin' | 'admin' | 'local_creator';
+export type SessionRole =
+  | 'guest'
+  | 'demo_user'
+  | 'demo_admin'
+  | 'admin'
+  | 'local_creator'
+  | 'google_user';
 
 export interface UserSession {
   token: string;
@@ -168,6 +174,8 @@ export interface UserSession {
   isDemo: boolean;
   displayName: string;
   email?: string;
+  photoUrl?: string;
+  authProvider?: 'google' | 'demo' | 'local' | 'admin';
   creativeDNA: CreativeDNA | null;
   bookmarks: string[];
   recentlyViewed: string[];

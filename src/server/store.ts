@@ -31,6 +31,10 @@ interface PersistedDatabase {
     {
       userId: string;
       displayName: string;
+      email?: string;
+      photoUrl?: string;
+      role?: SessionRole;
+      authProvider?: 'google' | 'local';
       creativeDNA: CreativeDNA | null;
       bookmarks: string[];
       recentlyViewed: string[];
@@ -247,6 +251,9 @@ export interface SignedTokenPayload {
   role: SessionRole;
   isDemo: boolean;
   displayName: string;
+  email?: string;
+  photoUrl?: string;
+  authProvider?: 'google' | 'demo' | 'local' | 'admin';
   iat: number;
 }
 
@@ -300,6 +307,7 @@ export function createDemoSession(role: 'demo_user' | 'demo_admin'): UserSession
     role,
     isDemo: true,
     displayName: payload.displayName,
+    authProvider: 'demo',
     creativeDNA: clone(sandbox.creativeDNA),
     bookmarks: [...sandbox.bookmarks],
     recentlyViewed: [...sandbox.recentlyViewed],
@@ -313,6 +321,8 @@ export function createLocalCreatorSession(creativeDNA?: CreativeDNA): UserSessio
   db.localUsers[uid] = {
     userId: uid,
     displayName,
+    role: 'local_creator',
+    authProvider: 'local',
     creativeDNA: creativeDNA || null,
     bookmarks: [],
     recentlyViewed: [],
@@ -326,6 +336,7 @@ export function createLocalCreatorSession(creativeDNA?: CreativeDNA): UserSessio
     role: 'local_creator',
     isDemo: false,
     displayName,
+    authProvider: 'local',
     iat: Date.now(),
   };
 
@@ -335,10 +346,73 @@ export function createLocalCreatorSession(creativeDNA?: CreativeDNA): UserSessio
     role: 'local_creator',
     isDemo: false,
     displayName,
+    authProvider: 'local',
     creativeDNA: creativeDNA || null,
     bookmarks: [],
     recentlyViewed: [],
     playgroundProgress: {},
+  };
+}
+
+export function createOrResumeGoogleUserSession(profile: {
+  uid: string;
+  email?: string;
+  displayName: string;
+  photoUrl?: string;
+}): UserSession {
+  const uid = `google-${profile.uid}`;
+  let user = db.localUsers[uid];
+  if (!user) {
+    user = {
+      userId: uid,
+      displayName: profile.displayName || 'MOTIVA Creator',
+      email: profile.email,
+      photoUrl: profile.photoUrl,
+      role: 'google_user',
+      authProvider: 'google',
+      creativeDNA: null,
+      bookmarks: [],
+      recentlyViewed: [],
+      playgroundProgress: {},
+    };
+    db.localUsers[uid] = user;
+  } else {
+    user.email = profile.email ?? user.email;
+    user.photoUrl = profile.photoUrl ?? user.photoUrl;
+    user.role = 'google_user';
+    user.authProvider = 'google';
+    if (!user.creativeDNA?.displayName && profile.displayName) {
+      user.displayName = profile.displayName;
+    }
+  }
+  saveDatabase();
+
+  const displayName = user.creativeDNA?.displayName || user.displayName;
+  const payload: SignedTokenPayload = {
+    sid: uid,
+    uid,
+    role: 'google_user',
+    isDemo: false,
+    displayName,
+    email: user.email,
+    photoUrl: user.photoUrl,
+    authProvider: 'google',
+    iat: Date.now(),
+  };
+
+  return {
+    token: signSessionToken(payload),
+    userId: uid,
+    role: 'google_user',
+    isDemo: false,
+    displayName,
+    email: user.email,
+    photoUrl: user.photoUrl,
+    authProvider: 'google',
+    creativeDNA: user.creativeDNA ? clone(user.creativeDNA) : null,
+    bookmarks: [...user.bookmarks],
+    recentlyViewed: [...user.recentlyViewed],
+    playgroundProgress: clone(user.playgroundProgress),
   };
 }
 
@@ -349,6 +423,7 @@ export function createProductionAdminSession(): UserSession {
     role: 'admin',
     isDemo: false,
     displayName: 'MOTIVA Editorial Lead',
+    authProvider: 'admin',
     iat: Date.now(),
   };
   return {
@@ -357,6 +432,7 @@ export function createProductionAdminSession(): UserSession {
     role: 'admin',
     isDemo: false,
     displayName: payload.displayName,
+    authProvider: 'admin',
     creativeDNA: null,
     bookmarks: [],
     recentlyViewed: [],
@@ -380,6 +456,7 @@ export function getSessionFromToken(token: string | undefined): UserSession | nu
       role: payload.role,
       isDemo: true,
       displayName: payload.displayName,
+      authProvider: 'demo',
       creativeDNA: clone(sandbox.creativeDNA),
       bookmarks: [...sandbox.bookmarks],
       recentlyViewed: [...sandbox.recentlyViewed],
@@ -394,6 +471,7 @@ export function getSessionFromToken(token: string | undefined): UserSession | nu
       role: 'admin',
       isDemo: false,
       displayName: payload.displayName,
+      authProvider: 'admin',
       creativeDNA: null,
       bookmarks: [],
       recentlyViewed: [],
@@ -401,11 +479,20 @@ export function getSessionFromToken(token: string | undefined): UserSession | nu
     };
   }
 
+  const resolvedRole: SessionRole =
+    payload.role === 'google_user' ? 'google_user' : 'local_creator';
+  const resolvedProvider: 'google' | 'local' =
+    resolvedRole === 'google_user' ? 'google' : 'local';
+
   let user = db.localUsers[payload.uid];
   if (!user) {
     user = {
       userId: payload.uid,
       displayName: payload.displayName,
+      email: payload.email,
+      photoUrl: payload.photoUrl,
+      role: resolvedRole,
+      authProvider: resolvedProvider,
       creativeDNA: null,
       bookmarks: [],
       recentlyViewed: [],
@@ -416,10 +503,13 @@ export function getSessionFromToken(token: string | undefined): UserSession | nu
   return {
     token: token!,
     userId: user.userId,
-    role: 'local_creator',
+    role: user.role || resolvedRole,
     isDemo: false,
-    displayName: user.displayName,
-    creativeDNA: user.creativeDNA,
+    displayName: user.creativeDNA?.displayName || user.displayName,
+    email: user.email || payload.email,
+    photoUrl: user.photoUrl || payload.photoUrl,
+    authProvider: user.authProvider || resolvedProvider,
+    creativeDNA: user.creativeDNA ? clone(user.creativeDNA) : null,
     bookmarks: [...user.bookmarks],
     recentlyViewed: [...user.recentlyViewed],
     playgroundProgress: clone(user.playgroundProgress),

@@ -206,7 +206,12 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="font-mono text-[11px] sm:text-xs uppercase tracking-widest text-[#D0FF24]">
-              My Space · {session.isDemo ? 'Demo Creative Session' : 'Creator Session'}
+              My Space ·{' '}
+              {session.isDemo
+                ? 'Demo Creative Session'
+                : session.role === 'google_user'
+                ? 'Google Creative Session'
+                : 'Creator Session'}
             </p>
             <h1 className="mt-1 font-display text-2xl sm:text-4xl font-extrabold break-words">
               {dna?.displayName || session.displayName}

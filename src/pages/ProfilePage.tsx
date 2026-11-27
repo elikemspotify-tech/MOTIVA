@@ -18,6 +18,7 @@ export function ProfilePage({ onNavigate }: { onNavigate: (path: string) => void
   const {
     session,
     authConfig,
+    googleAuthReady,
     openAuthModal,
     loginDemoUser,
     loginDemoAdmin,
@@ -39,6 +40,8 @@ export function ProfilePage({ onNavigate }: { onNavigate: (path: string) => void
               ? 'Demo Session · Isolated Sandbox'
               : session.role === 'admin'
               ? 'Editorial Supervisor'
+              : session.role === 'google_user'
+              ? 'Google Account · Persistent Profile'
               : 'Active Creator Profile'
             : 'Public Visitor'}
         </p>
@@ -47,14 +50,19 @@ export function ProfilePage({ onNavigate }: { onNavigate: (path: string) => void
           {session ? dna?.displayName || session.displayName : 'Your MOTIVA Profile'}
         </h1>
 
+        {session?.email && (
+          <p className="mt-1 text-xs font-mono text-[#F2EBDD]/65">{session.email}</p>
+        )}
+
         {dna ? (
           <p className="mt-1.5 text-xs sm:text-sm text-[#F2EBDD]/80">
             {dna.location}, {dna.country} · {dna.experienceLevel} · {dna.preferredFormat}
           </p>
         ) : (
           <p className="mt-2 text-xs sm:text-sm text-[#F2EBDD]/75">
-            Public browsing requires no login. Sign in with Google when configured, jump into the
-            Demo Account, or create your Creative DNA in under two minutes.
+            {session?.role === 'google_user'
+              ? 'Your Google account is connected. Set up your Creative DNA to unlock tailored opportunity matching and track your growth.'
+              : 'Public browsing requires no login. Sign in with Google, jump into the Demo Account, or create your Creative DNA in under two minutes.'}
           </p>
         )}
 
@@ -267,8 +275,8 @@ export function ProfilePage({ onNavigate }: { onNavigate: (path: string) => void
           </div>
           {authConfig && (
             <p className="text-[11px] font-mono text-[#141414]/60">
-              Storage: {authConfig.persistenceMode} · Google OAuth:{' '}
-              {authConfig.googleAuthConfigured ? 'Enabled' : 'Not configured'}
+              Storage: {authConfig.persistenceMode} · Google Sign-In:{' '}
+              {googleAuthReady ? 'Enabled (Firebase Auth)' : 'Not configured'}
             </p>
           )}
         </section>
