@@ -1,0 +1,547 @@
+import React, { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  Bookmark,
+  Calendar,
+  Compass,
+  Edit3,
+  Layers,
+  Map as MapIcon,
+  MessageSquare,
+  Sparkles,
+  UserCheck,
+} from 'lucide-react';
+import { OpportunityCard } from '../components/OpportunityCard';
+import { ReliabilityStamp } from '../components/ReliabilityBadge';
+import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../lib/api';
+import { MOTIVA_CHALLENGES } from '../server/seedData';
+import { MatchmakerResult, Opportunity } from '../types/motiva';
+
+export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void }) {
+  const { session, openAuthModal, loginDemoUser } = useAuth();
+  const [savedOpps, setSavedOpps] = useState<Opportunity[]>([]);
+  const [recentOpps, setRecentOpps] = useState<Opportunity[]>([]);
+  const [matches, setMatches] = useState<MatchmakerResult[]>([]);
+  const [matching, setMatching] = useState(false);
+  const [matchError, setMatchError] = useState<string | null>(null);
+
+  const [coachMode, setCoachMode] = useState('Artist Bio');
+  const [coachPrompt, setCoachPrompt] = useState('');
+  const [coachReply, setCoachReply] = useState<string | null>(null);
+  const [coaching, setCoaching] = useState(false);
+
+  useEffect(() => {
+    if (!session) return;
+    apiFetch<{ saved: Opportunity[] }>('/api/profile/saved', {}, session.token)
+      .then((res) => setSavedOpps(res.saved))
+      .catch(() => setSavedOpps([]));
+
+    apiFetch<{ opportunities: Opportunity[] }>('/api/opportunities?includeExpired=true', {}, session.token)
+      .then((res) => {
+        const map = new Map(res.opportunities.map((o) => [o.id, o]));
+        const rec = session.recentlyViewed
+          .map((id) => map.get(id))
+          .filter((o): o is Opportunity => Boolean(o));
+        setRecentOpps(rec);
+      })
+      .catch(() => {});
+  }, [session]);
+
+  const runMatchmaker = async () => {
+    if (!session?.creativeDNA) return;
+    setMatching(true);
+    setMatchError(null);
+    try {
+      const res = await apiFetch<{ matches: MatchmakerResult[] }>(
+        '/api/matchmaker',
+        {
+          method: 'POST',
+          body: JSON.stringify({ creativeDNA: session.creativeDNA }),
+        },
+        session.token
+      );
+      setMatches(res.matches);
+    } catch (err) {
+      setMatchError(err instanceof Error ? err.message : 'Unable to run Matchmaker.');
+    } finally {
+      setMatching(false);
+    }
+  };
+
+  const handleCoachSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!coachPrompt.trim()) return;
+    setCoaching(true);
+    setCoachReply(null);
+    try {
+      const res = await apiFetch<{ reply: string }>(
+        '/api/coach',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            mode: coachMode,
+            prompt: coachPrompt,
+            opportunityId: savedOpps[0]?.id,
+          }),
+        },
+        session?.token
+      );
+      setCoachReply(res.reply);
+    } catch (err) {
+      setCoachReply(err instanceof Error ? err.message : 'Creative Coach unavailable.');
+    } finally {
+      setCoaching(false);
+    }
+  };
+
+  if (!session) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div className="border border-[#141414] bg-white p-6 sm:p-10">
+          <p className="font-mono text-xs uppercase tracking-widest text-[#6548F5]">
+            My Space · Personal Development Hub
+          </p>
+          <h1 className="mt-2 font-display text-3xl sm:text-4xl font-extrabold">
+            Unlock Your Personalised Creative Workspace
+          </h1>
+          <p className="mt-3 text-sm sm:text-base leading-relaxed text-[#141414]/80 max-w-2xl">
+            Public browsing is always open without signing in. Enter Demo Mode to explore a
+            pre-populated workspace immediately, or create your own Creative DNA profile with zero
+            registration friction.
+          </p>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => void loginDemoUser()}
+              className="min-h-[48px] inline-flex items-center gap-2 bg-[#D0FF24] border border-[#141414] px-5 py-3 text-sm font-bold text-[#141414] hover:bg-[#141414] hover:text-[#D0FF24] transition-colors"
+            >
+              <UserCheck className="w-4 h-4" />
+              Explore with Demo Account
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/dna')}
+              className="min-h-[48px] inline-flex items-center gap-2 bg-[#141414] px-5 py-3 text-sm font-semibold text-[#F2EBDD] hover:bg-[#6548F5] transition-colors"
+            >
+              <Sparkles className="w-4 h-4 text-[#D0FF24]" />
+              Build Your Creative DNA
+            </button>
+            <button
+              type="button"
+              onClick={openAuthModal}
+              className="min-h-[48px] inline-flex items-center border border-[#141414]/30 px-5 py-3 text-sm font-semibold"
+            >
+              Sign In Options
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const dna = session.creativeDNA;
+  const upcomingDeadlines = savedOpps
+    .filter((o) => o.expiryStatus !== 'expired' && o.deadline !== 'Not specified')
+    .sort((a, b) => a.deadline.localeCompare(b.deadline));
+
+  const primaryDiscipline = dna?.interests?.[0] || 'Creative Practice';
+  const growthSteps = [
+    {
+      step: '01',
+      title: `Assemble a focused 5–8 piece ${primaryDiscipline} portfolio`,
+      note: 'Suggestion: Curate cohesive work rather than uploading everything you have made.',
+      actionLabel: 'Draft Bio with Coach',
+      action: () => setCoachMode('Portfolio Review'),
+    },
+    {
+      step: '02',
+      title: 'Complete one MOTIVA Creative Playground brief',
+      note: 'Suggestion: Use a timed constraint exercise to add fresh, original process work.',
+      actionLabel: 'Open Playground',
+      action: () => onNavigate('/playground'),
+    },
+    {
+      step: '03',
+      title: 'Run AI Matchmaker against active published listings',
+      note: 'Suggestion: Separate topical interest from verified eligibility before investing application time.',
+      actionLabel: 'Run Matchmaker',
+      action: () => void runMatchmaker(),
+    },
+    {
+      step: '04',
+      title: 'Prepare an honest artist biography and project statement',
+      note: 'Suggestion: Keep a base 150-word bio ready to tailor for each official portal.',
+      actionLabel: 'Draft Bio',
+      action: () => setCoachMode('Artist Bio'),
+    },
+    {
+      step: '05',
+      title: 'Apply directly via verified official destinations before local deadlines',
+      note: 'Suggestion: Double-check Verifiable listings at their original announcement source first.',
+      actionLabel: 'Discover Open Calls',
+      action: () => onNavigate('/discover'),
+    },
+  ];
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
+      {/* Creative DNA Profile Summary */}
+      <section className="border border-[#141414] bg-[#141414] text-[#F2EBDD] p-5 sm:p-8">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-[#D0FF24]">
+              My Space · {session.isDemo ? 'Demo Creative Session' : 'Local Creator Session'}
+            </p>
+            <h1 className="mt-1 font-display text-2xl sm:text-4xl font-extrabold">
+              {dna?.displayName || session.displayName}
+            </h1>
+            {dna && (
+              <p className="mt-1.5 text-sm text-[#F2EBDD]/75">
+                {dna.location}, {dna.country} · {dna.experienceLevel} · Prefers {dna.preferredFormat}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('/dna')}
+            className="min-h-[44px] inline-flex items-center gap-2 border border-[#F2EBDD]/35 px-4 py-2 text-xs font-semibold text-[#F2EBDD] hover:border-[#D0FF24] hover:text-[#D0FF24] self-start"
+          >
+            <Edit3 className="w-4 h-4" />
+            Edit Creative DNA
+          </button>
+        </div>
+
+        {dna ? (
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5 border-t border-[#F2EBDD]/15 pt-5 text-xs sm:text-sm">
+            <div>
+              <p className="font-mono text-[11px] uppercase text-[#C7A56B]">Disciplines</p>
+              <p className="mt-1 text-[#F2EBDD]/90">{dna.interests.join(' · ')}</p>
+            </div>
+            <div>
+              <p className="font-mono text-[11px] uppercase text-[#C7A56B]">Core Skills</p>
+              <p className="mt-1 text-[#F2EBDD]/90">{dna.skills.join(' · ')}</p>
+            </div>
+            <div>
+              <p className="font-mono text-[11px] uppercase text-[#C7A56B]">Active Goals</p>
+              <p className="mt-1 text-[#F2EBDD]/90">{dna.goals[0] || 'Explore open calls'}</p>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-5">
+            <button
+              type="button"
+              onClick={() => onNavigate('/dna')}
+              className="min-h-[44px] bg-[#D0FF24] text-[#141414] px-5 text-xs font-bold"
+            >
+              Complete Creative DNA Setup
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* AI Opportunity Matchmaker */}
+      <section className="border border-[#141414]/20 bg-white p-5 sm:p-7">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-[#6548F5]">
+              Gemini Intelligence
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-extrabold">
+              AI Opportunity Matchmaker
+            </h2>
+            <p className="mt-1 text-xs sm:text-sm text-[#141414]/75">
+              Compares your Creative DNA against actual active database opportunities—separating
+              topical relevance from verified eligibility, with zero invented percentages.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={runMatchmaker}
+            disabled={matching || !dna}
+            className="min-h-[48px] inline-flex items-center gap-2 bg-[#6548F5] px-5 text-xs sm:text-sm font-bold text-[#F2EBDD] hover:bg-[#141414] transition-colors disabled:opacity-50 whitespace-nowrap self-start sm:self-auto"
+          >
+            <Sparkles className="w-4 h-4" />
+            {matching ? 'Analysing Fit...' : 'Match Real Opportunities'}
+          </button>
+        </div>
+
+        {matchError && <p className="mt-4 text-xs text-[#FF6848]">{matchError}</p>}
+
+        {matches.length > 0 && (
+          <div className="mt-6 space-y-4 border-t border-[#141414]/15 pt-5">
+            {matches.map((m) => (
+              <div
+                key={m.opportunityId}
+                className="border border-[#141414]/20 bg-[#F2EBDD]/40 p-4 sm:p-5 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ReliabilityStamp status={m.verificationStatus} />
+                    <span className="border border-[#141414] bg-[#D0FF24] px-2 py-0.5 text-[11px] font-mono font-bold">
+                      {m.topicalRelevance}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(`/opportunities/${m.opportunityId}`)}
+                    className="min-h-[40px] inline-flex items-center gap-1 text-xs font-bold underline underline-offset-4 hover:text-[#6548F5]"
+                  >
+                    Open Listing
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div>
+                  <h3 className="font-display text-lg font-bold">{m.opportunityTitle}</h3>
+                  <p className="text-xs font-semibold text-[#141414]/70">{m.organisation}</p>
+                </div>
+
+                <p className="text-xs sm:text-sm text-[#141414]/85">{m.whyRelevant}</p>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-2 border-t border-[#141414]/10">
+                  <div>
+                    <p className="font-mono uppercase text-[11px] text-[#547B70] font-semibold">
+                      Appears Satisfied
+                    </p>
+                    <ul className="mt-1 space-y-0.5 list-disc pl-4">
+                      {m.satisfiedEligibility.map((s, i) => (
+                        <li key={i}>{s}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="font-mono uppercase text-[11px] text-[#FF6848] font-semibold">
+                      Unknown / Check Source
+                    </p>
+                    <ul className="mt-1 space-y-0.5 list-disc pl-4">
+                      {m.unknownRequirements.length > 0 ? (
+                        m.unknownRequirements.map((u, i) => <li key={i}>{u}</li>)
+                      ) : (
+                        <li>None noted</li>
+                      )}
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="font-mono uppercase text-[11px] text-[#6548F5] font-semibold">
+                      Preparation Actions
+                    </p>
+                    <ul className="mt-1 space-y-0.5 list-disc pl-4">
+                      {m.preparationSteps.map((p, i) => (
+                        <li key={i}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Saved Opportunities & Upcoming Deadlines */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <section className="lg:col-span-8 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-2xl font-bold flex items-center gap-2">
+              <Bookmark className="w-5 h-5 text-[#6548F5]" />
+              Saved Opportunities ({savedOpps.length})
+            </h2>
+            <button
+              type="button"
+              onClick={() => onNavigate('/discover')}
+              className="text-xs font-semibold underline underline-offset-4"
+            >
+              Explore more
+            </button>
+          </div>
+
+          {savedOpps.length === 0 ? (
+            <div className="border border-[#141414]/20 bg-white p-6 text-sm text-[#141414]/75">
+              You have not saved any opportunities yet. Bookmark listings from Discover to track
+              their deadlines here.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {savedOpps.map((opp) => (
+                <OpportunityCard key={opp.id} opportunity={opp} onNavigate={onNavigate} compact />
+              ))}
+            </div>
+          )}
+        </section>
+
+        <aside className="lg:col-span-4 space-y-6">
+          <div className="border border-[#141414]/20 bg-white p-5">
+            <h3 className="font-display text-lg font-bold flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-[#FF6848]" />
+              Upcoming Deadlines
+            </h3>
+            {upcomingDeadlines.length === 0 ? (
+              <p className="mt-2 text-xs text-[#141414]/70">
+                Save opportunities with dates to track upcoming deadlines.
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y divide-[#141414]/15 text-xs">
+                {upcomingDeadlines.map((o) => (
+                  <li key={o.id} className="py-2.5">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(`/opportunities/${o.id}`)}
+                      className="text-left hover:text-[#6548F5]"
+                    >
+                      <span className="block font-mono font-bold tabular-nums text-[#FF6848]">
+                        {o.deadline} ({o.timezone})
+                      </span>
+                      <span className="block font-semibold mt-0.5">{o.title}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {/* Playground Progress */}
+          <div className="border border-[#141414]/20 bg-white p-5">
+            <h3 className="font-display text-lg font-bold flex items-center gap-2">
+              <Layers className="w-4 h-4 text-[#547B70]" />
+              Playground Progress
+            </h3>
+            <div className="mt-3 space-y-2.5 text-xs">
+              {MOTIVA_CHALLENGES.map((ch) => {
+                const p = session.playgroundProgress[ch.id];
+                const doneCount = p?.completedChecklistIndices?.length || 0;
+                return (
+                  <div key={ch.id} className="flex items-center justify-between gap-2">
+                    <span className="truncate font-medium">{ch.title}</span>
+                    <span className="font-mono tabular-nums text-[#141414]/65 shrink-0">
+                      {doneCount}/{ch.checklist.length}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('/playground')}
+              className="mt-4 w-full min-h-[42px] bg-[#141414] text-[#F2EBDD] text-xs font-semibold"
+            >
+              Open Playground
+            </button>
+          </div>
+
+          {recentOpps.length > 0 && (
+            <div className="border border-[#141414]/20 bg-white p-5">
+              <h3 className="font-display text-lg font-bold flex items-center gap-2">
+                <Compass className="w-4 h-4 text-[#C7A56B]" />
+                Recently Viewed
+              </h3>
+              <ul className="mt-3 space-y-2 text-xs">
+                {recentOpps.slice(0, 4).map((r) => (
+                  <li key={r.id}>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(`/opportunities/${r.id}`)}
+                      className="text-left font-medium hover:text-[#6548F5] underline underline-offset-4"
+                    >
+                      {r.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
+      </div>
+
+      {/* Growth Map (Practical Suggestions) */}
+      <section className="border border-[#141414]/20 bg-white p-5 sm:p-7">
+        <p className="font-mono text-xs uppercase tracking-widest text-[#547B70]">
+          Growth Map · Practical Suggestions
+        </p>
+        <h2 className="mt-1 font-display text-2xl font-extrabold flex items-center gap-2">
+          <MapIcon className="w-5 h-5 text-[#547B70]" />
+          Your Suggested Next Steps
+        </h2>
+        <p className="mt-1 text-xs sm:text-sm text-[#141414]/75">
+          Every milestone below is an actionable suggestion tailored to your Creative DNA—never a
+          fabricated programme or guaranteed outcome.
+        </p>
+
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-5 gap-3">
+          {growthSteps.map((item) => (
+            <div
+              key={item.step}
+              className="border border-[#141414]/20 bg-[#F2EBDD]/40 p-4 flex flex-col justify-between"
+            >
+              <div>
+                <p className="font-mono text-xs font-bold text-[#6548F5]">{item.step}</p>
+                <p className="mt-1.5 font-display font-bold text-sm leading-snug">{item.title}</p>
+                <p className="mt-2 text-xs text-[#141414]/70">{item.note}</p>
+              </div>
+              <button
+                type="button"
+                onClick={item.action}
+                className="mt-4 min-h-[38px] text-left text-xs font-bold underline underline-offset-4 hover:text-[#6548F5]"
+              >
+                {item.actionLabel}
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* AI Creative Coach */}
+      <section className="border border-[#141414] bg-[#141414] text-[#F2EBDD] p-5 sm:p-7">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-[#D0FF24]">
+              Gemini Creative Coach
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-[#D0FF24]" />
+              Prepare Bios, Statements & Pitches Honestly
+            </h2>
+          </div>
+          <select
+            value={coachMode}
+            onChange={(e) => setCoachMode(e.target.value)}
+            aria-label="Coaching focus"
+            className="min-h-[44px] bg-[#222] border border-[#F2EBDD]/25 px-3 text-xs sm:text-sm text-[#F2EBDD]"
+          >
+            <option>Artist Bio</option>
+            <option>Personal Statement</option>
+            <option>Project Description</option>
+            <option>Portfolio Review</option>
+            <option>Creative Ideation</option>
+            <option>Interview Preparation</option>
+            <option>Application Preparation</option>
+          </select>
+        </div>
+
+        <form onSubmit={handleCoachSubmit} className="mt-4 space-y-3">
+          <textarea
+            value={coachPrompt}
+            onChange={(e) => setCoachPrompt(e.target.value)}
+            rows={3}
+            placeholder="Share your real projects, themes, or draft text. MOTIVA will never fabricate awards or credentials..."
+            className="w-full bg-[#222] border border-[#F2EBDD]/25 p-3.5 text-sm text-[#F2EBDD] placeholder:text-[#F2EBDD]/45"
+          />
+          <button
+            type="submit"
+            disabled={coaching || !coachPrompt.trim()}
+            className="min-h-[46px] bg-[#D0FF24] px-6 text-xs sm:text-sm font-bold text-[#141414] hover:bg-[#F2EBDD] transition-colors disabled:opacity-50"
+          >
+            {coaching ? 'Coaching...' : `Get ${coachMode} Guidance`}
+          </button>
+        </form>
+
+        {coachReply && (
+          <div className="mt-5 pt-5 border-t border-[#F2EBDD]/15 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap text-[#F2EBDD]/90">
+            {coachReply}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

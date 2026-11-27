@@ -1,0 +1,6 @@
+{
+  "name": "MOTIVA",
+  "description": "MOTIVA is an AI-powered creative opportunity discovery and talent development ecosystem for young creatives in Ghana, Africa, and globally.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

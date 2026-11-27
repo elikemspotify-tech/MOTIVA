@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #141414;
+  --color-lime: #D0FF24;
+  --color-papyrus: #F2EBDD;
+  --color-coral: #FF6848;
+  --color-ultraviolet: #6548F5;
+  --color-gold: #C7A56B;
+  --color-jade: #547B70;
+
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F2EBDD;
+    color: #141414;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #6548F5;
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle archival paper grain overlay (compositor-safe, pointer-events none) */
+.motiva-grain {
+  background-image: radial-gradient(rgba(20, 20, 20, 0.06) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
+.motiva-grain-dark {
+  background-image: radial-gradient(rgba(242, 235, 221, 0.06) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+/* Safe area padding for mobile bottom bar */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Hide scrollbars cleanly for horizontal filter rails while preserving scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
