@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 
 export const MOTIVA_EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -18,14 +18,71 @@ export function EditorialReveal({
   }
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.48, delay, ease: MOTIVA_EASE }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.44, delay, ease: MOTIVA_EASE }}
       className={className}
     >
       {children}
     </motion.div>
+  );
+}
+
+export function PanelReveal({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const shouldReduce = useReducedMotion();
+  if (shouldReduce) {
+    return <div className={className}>{children}</div>;
+  }
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -6 }}
+      transition={{ duration: 0.24, delay, ease: MOTIVA_EASE }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function ExpandableSection({
+  isOpen,
+  children,
+  className = '',
+}: {
+  isOpen: boolean;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const shouldReduce = useReducedMotion();
+  return (
+    <AnimatePresence initial={false}>
+      {isOpen && (
+        <motion.div
+          initial={shouldReduce ? false : { opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={shouldReduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+          transition={
+            shouldReduce
+              ? { duration: 0 }
+              : { duration: 0.24, ease: MOTIVA_EASE }
+          }
+          className={`overflow-hidden ${className}`}
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -44,12 +101,46 @@ export function StaggerGrid({
     <motion.div
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: 0.06 }}
       variants={{
         hidden: {},
         show: {
           transition: {
-            staggerChildren: 0.06,
+            staggerChildren: 0.055,
+          },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Mount-triggered stagger grid for dynamically filtered/fetched lists (e.g. DiscoverPage)
+ * so results always animate cleanly without getting stuck below viewport fold.
+ */
+export function MountStaggerGrid({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const shouldReduce = useReducedMotion();
+  if (shouldReduce) {
+    return <div className={className}>{children}</div>;
+  }
+  return (
+    <motion.div
+      initial="hidden"
+      animate="show"
+      variants={{
+        hidden: {},
+        show: {
+          transition: {
+            staggerChildren: 0.045,
           },
         },
       }}
@@ -74,11 +165,11 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 14 },
+        hidden: { opacity: 0, y: 12 },
         show: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.4, ease: MOTIVA_EASE },
+          transition: { duration: 0.34, ease: MOTIVA_EASE },
         },
       }}
       className={className}
@@ -100,20 +191,32 @@ export function PageTransition({
     return <>{children}</>;
   }
   return (
-    <motion.div
-      key={routeKey}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.24, ease: MOTIVA_EASE }}
-    >
-      {children}
-    </motion.div>
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={routeKey}
+        initial={{ opacity: 0, y: 10, scale: 0.995 }}
+        animate={{
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: { duration: 0.22, ease: MOTIVA_EASE },
+        }}
+        exit={{
+          opacity: 0,
+          y: -6,
+          scale: 0.997,
+          transition: { duration: 0.14, ease: MOTIVA_EASE },
+        }}
+      >
+        {children}
+      </motion.div>
+    </AnimatePresence>
   );
 }
 
 /**
  * Afrofuturist kinetic orbital & woven geometric backdrop.
- * Uses pure compositor transforms on desktop; static subtle geometry on reduced motion.
+ * Uses pure compositor transforms; static subtle geometry on reduced motion.
  */
 export function KineticGeometry({ className = '' }: { className?: string }) {
   const shouldReduce = useReducedMotion();

@@ -6,11 +6,21 @@ import {
   Bookmark,
   Check,
   CheckSquare,
+  ChevronDown,
   Flag,
   RefreshCw,
   Share2,
   Sparkles,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  EditorialReveal,
+  ExpandableSection,
+  MOTIVA_EASE,
+  PanelReveal,
+  StaggerGrid,
+  StaggerItem,
+} from '../components/MotionPrimitives';
 import { OpportunityCard } from '../components/OpportunityCard';
 import { ReliabilityStamp } from '../components/ReliabilityBadge';
 import { useAuth } from '../context/AuthContext';
@@ -33,6 +43,7 @@ export function OpportunityDetailPage({
   onNavigate: (path: string) => void;
 }) {
   const { session, isBookmarked, toggleBookmark } = useAuth();
+  const shouldReduce = useReducedMotion();
   const [opportunity, setOpportunity] = useState<Opportunity | null>(null);
   const [related, setRelated] = useState<Opportunity[]>([]);
   const [loading, setLoading] = useState(true);
@@ -166,31 +177,38 @@ export function OpportunityDetailPage({
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-4">
+      <motion.div
+        key="opp-loading"
+        initial={shouldReduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.16 }}
+        className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-4"
+      >
         <div className="h-8 w-36 bg-[#141414]/10 animate-pulse" />
         <div className="h-56 bg-[#141414]/5 animate-pulse" />
-      </div>
+      </motion.div>
     );
   }
 
   if (error || !opportunity) {
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-        <button
+      <PanelReveal key="opp-error" className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
+        <motion.button
           type="button"
+          whileTap={shouldReduce ? undefined : { scale: 0.97 }}
           onClick={() => onNavigate('/discover')}
           className="min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold hover:text-[#6548F5]"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Discover
-        </button>
+        </motion.button>
         <div className="mt-5 border border-[#141414]/20 bg-white p-6">
           <h1 className="font-display text-2xl font-bold">Opportunity Unavailable</h1>
           <p className="mt-2 text-sm text-[#141414]/75">
             {error || 'This listing may be held internally as unverified or removed.'}
           </p>
         </div>
-      </div>
+      </PanelReveal>
     );
   }
 
@@ -265,68 +283,91 @@ export function OpportunityDetailPage({
       <button
         type="button"
         onClick={() => setShowReport((v) => !v)}
-        className="w-full min-h-[44px] flex items-center justify-between text-xs sm:text-sm font-semibold text-[#141414]"
+        aria-expanded={showReport}
+        className="w-full min-h-[44px] flex items-center justify-between text-xs sm:text-sm font-semibold text-[#141414] active:scale-[0.99] transition-transform"
       >
         <span className="inline-flex items-center gap-2">
           <Flag className="w-4 h-4 text-[#FF6848]" aria-hidden="true" />
           Report Inaccurate or Suspicious Listing
         </span>
-        <span>{showReport ? '−' : '+'}</span>
+        <motion.span
+          animate={shouldReduce ? undefined : { rotate: showReport ? 180 : 0 }}
+          transition={{ duration: 0.2, ease: MOTIVA_EASE }}
+        >
+          <ChevronDown className="w-4 h-4" aria-hidden="true" />
+        </motion.span>
       </button>
 
-      {showReport && (
+      <ExpandableSection isOpen={showReport}>
         <form
           onSubmit={handleReportSubmit}
           className="mt-4 space-y-3 border-t border-[#141414]/15 pt-3"
         >
-          {reportSent ? (
-            <p className="text-xs text-[#547B70] font-semibold">
-              Report submitted to MOTIVA Editorial Desk for review. Thank you.
-            </p>
-          ) : (
-            <>
-              <select
-                value={reportReason}
-                onChange={(e) => setReportReason(e.target.value)}
-                className="w-full min-h-[44px] border border-[#141414]/25 px-3 text-xs bg-[#F2EBDD]/40"
+          <AnimatePresence mode="wait" initial={false}>
+            {reportSent ? (
+              <PanelReveal key="report-sent">
+                <p className="text-xs text-[#547B70] font-semibold">
+                  Report submitted to MOTIVA Editorial Desk for review. Thank you.
+                </p>
+              </PanelReveal>
+            ) : (
+              <motion.div
+                key="report-form-fields"
+                initial={shouldReduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="space-y-3"
               >
-                <option>Broken or suspicious link</option>
-                <option>Expired or closed early</option>
-                <option>Inaccurate eligibility or deadline</option>
-                <option>Duplicate listing</option>
-                <option>Potential scam or impersonation</option>
-              </select>
-              <textarea
-                value={reportDesc}
-                onChange={(e) => setReportDesc(e.target.value)}
-                rows={3}
-                required
-                placeholder="Describe what looks inaccurate or suspicious..."
-                className="w-full border border-[#141414]/25 p-2.5 text-xs"
-              />
-              <button
-                type="submit"
-                className="w-full min-h-[44px] bg-[#141414] text-[#F2EBDD] text-xs font-semibold hover:bg-[#FF6848] hover:text-[#141414] transition-colors"
-              >
-                Submit Report
-              </button>
-            </>
-          )}
+                <select
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  className="w-full min-h-[44px] border border-[#141414]/25 px-3 text-xs bg-[#F2EBDD]/40"
+                >
+                  <option>Broken or suspicious link</option>
+                  <option>Expired or closed early</option>
+                  <option>Inaccurate eligibility or deadline</option>
+                  <option>Duplicate listing</option>
+                  <option>Potential scam or impersonation</option>
+                </select>
+                <textarea
+                  value={reportDesc}
+                  onChange={(e) => setReportDesc(e.target.value)}
+                  rows={3}
+                  required
+                  placeholder="Describe what looks inaccurate or suspicious..."
+                  className="w-full border border-[#141414]/25 p-2.5 text-xs"
+                />
+                <motion.button
+                  type="submit"
+                  whileTap={shouldReduce ? undefined : { scale: 0.97 }}
+                  className="w-full min-h-[44px] bg-[#141414] text-[#F2EBDD] text-xs font-semibold hover:bg-[#FF6848] hover:text-[#141414] transition-colors"
+                >
+                  Submit Report
+                </motion.button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </form>
-      )}
+      </ExpandableSection>
     </div>
   );
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-10">
-      <button
+    <motion.div
+      initial={shouldReduce ? false : { opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: MOTIVA_EASE }}
+      className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-10"
+    >
+      <motion.button
         type="button"
+        whileTap={shouldReduce ? undefined : { scale: 0.97 }}
         onClick={() => onNavigate('/discover')}
         className="min-h-[44px] inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#141414]/75 hover:text-[#141414]"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         Back to Discovery Feed
-      </button>
+      </motion.button>
 
       {/* Header: Title, Organisation & Prominent Verification Status First */}
       <header className="mt-3 pb-6 border-b border-[#141414]/15">
@@ -424,7 +465,8 @@ export function OpportunityDetailPage({
         {/* Action Row: Full-width Official Apply on mobile + Save & Share */}
         <div className="mt-5 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
           {opportunity.applicationUrl ? (
-            <a
+            <motion.a
+              whileTap={shouldReduce ? undefined : { scale: 0.98 }}
               href={opportunity.applicationUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -432,7 +474,7 @@ export function OpportunityDetailPage({
             >
               Apply on Official Destination
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-            </a>
+            </motion.a>
           ) : (
             <span className="min-h-[48px] inline-flex items-center justify-center border border-[#141414]/25 bg-[#141414]/5 px-4 py-3 text-xs font-mono text-[#141414]/70 text-center">
               {opportunity.isDemoData
@@ -442,8 +484,17 @@ export function OpportunityDetailPage({
           )}
 
           <div className="grid grid-cols-3 sm:flex gap-2">
-            <button
+            <motion.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.94 }}
+              animate={
+                shouldReduce
+                  ? undefined
+                  : bookmarked
+                  ? { scale: [1, 1.05, 1] }
+                  : { scale: 1 }
+              }
+              transition={{ duration: 0.22, ease: MOTIVA_EASE }}
               onClick={() => void toggleBookmark(opportunity.id)}
               className={`min-h-[46px] inline-flex items-center justify-center gap-1.5 border px-3.5 text-xs sm:text-sm font-semibold transition-colors ${
                 bookmarked
@@ -453,34 +504,38 @@ export function OpportunityDetailPage({
             >
               <Bookmark className="w-4 h-4" fill={bookmarked ? 'currentColor' : 'none'} />
               <span>{bookmarked ? 'Saved' : 'Save'}</span>
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.95 }}
               onClick={handleShare}
-              className="min-h-[46px] inline-flex items-center justify-center gap-1.5 border border-[#141414]/30 bg-white px-3.5 text-xs sm:text-sm font-semibold hover:border-[#141414]"
+              className="min-h-[46px] inline-flex items-center justify-center gap-1.5 border border-[#141414]/30 bg-white px-3.5 text-xs sm:text-sm font-semibold hover:border-[#141414] transition-colors"
             >
               {copiedShare ? <Check className="w-4 h-4 text-[#547B70]" /> : <Share2 className="w-4 h-4" />}
               <span>{copiedShare ? 'Copied' : 'Share'}</span>
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.95 }}
               onClick={handleRecheck}
               disabled={rechecking}
-              className="min-h-[46px] inline-flex items-center justify-center gap-1.5 border border-[#141414]/30 bg-white px-3.5 text-xs font-semibold hover:border-[#141414] disabled:opacity-50"
+              className="min-h-[46px] inline-flex items-center justify-center gap-1.5 border border-[#141414]/30 bg-white px-3.5 text-xs font-semibold hover:border-[#141414] disabled:opacity-50 transition-colors"
             >
               <RefreshCw className={`w-4 h-4 ${rechecking ? 'animate-spin' : ''}`} />
               <span>{rechecking ? 'Checking' : 'Recheck'}</span>
-            </button>
+            </motion.button>
           </div>
         </div>
 
-        {recheckMsg && (
-          <p className="mt-3 text-xs bg-white border border-[#141414]/20 p-3">
-            <strong>Recheck Update:</strong> {recheckMsg}
-          </p>
-        )}
+        <ExpandableSection isOpen={Boolean(recheckMsg)}>
+          {recheckMsg && (
+            <p className="mt-3 text-xs bg-white border border-[#141414]/20 p-3">
+              <strong>Recheck Update:</strong> {recheckMsg}
+            </p>
+          )}
+        </ExpandableSection>
       </header>
 
       {/* Main Content: Clean single-column flow on mobile, 8/4 editorial split on desktop */}
@@ -540,71 +595,86 @@ export function OpportunityDetailPage({
                 </p>
                 <h2 className="mt-1 font-display text-xl font-bold">AI Opportunity Decoder</h2>
               </div>
-              <button
+              <motion.button
                 type="button"
+                whileTap={shouldReduce ? undefined : { scale: 0.96 }}
                 onClick={handleDecode}
                 disabled={decoding}
                 className="min-h-[44px] inline-flex items-center justify-center gap-2 bg-[#D0FF24] px-4 py-2 text-xs font-bold text-[#141414] hover:bg-[#F2EBDD] transition-colors disabled:opacity-60 whitespace-nowrap"
               >
                 <Sparkles className="w-4 h-4" />
                 {decoding ? 'Decoding...' : decoded ? 'Re-run Decoder' : 'Decode This Listing'}
-              </button>
+              </motion.button>
             </div>
 
-            {decodeError && <p className="mt-3 text-xs text-[#FF6848]">{decodeError}</p>}
+            <ExpandableSection isOpen={Boolean(decodeError)}>
+              {decodeError && <p className="mt-3 text-xs text-[#FF6848]">{decodeError}</p>}
+            </ExpandableSection>
 
-            {!decoded && !decoding && (
-              <p className="mt-3 text-xs sm:text-sm text-[#F2EBDD]/75">
-                Translates this listing into clear eligibility takeaways and preparation actions
-                using only verified listing facts.
-              </p>
-            )}
+            <AnimatePresence mode="wait" initial={false}>
+              {!decoded && !decoding && (
+                <motion.p
+                  key="decoder-intro"
+                  initial={shouldReduce ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.16 }}
+                  className="mt-3 text-xs sm:text-sm text-[#F2EBDD]/75"
+                >
+                  Translates this listing into clear eligibility takeaways and preparation actions
+                  using only verified listing facts.
+                </motion.p>
+              )}
 
-            {decoded && (
-              <div className="mt-5 space-y-4 pt-4 border-t border-[#F2EBDD]/15 text-sm">
-                <p className="leading-relaxed text-[#F2EBDD]/90">{decoded.plainSummary}</p>
+              {decoded && (
+                <PanelReveal
+                  key="decoder-output"
+                  className="mt-5 space-y-4 pt-4 border-t border-[#F2EBDD]/15 text-sm"
+                >
+                  <p className="leading-relaxed text-[#F2EBDD]/90">{decoded.plainSummary}</p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <p className="font-mono text-xs uppercase text-[#D0FF24] mb-1.5">
-                      Who This Is For
-                    </p>
-                    <ul className="space-y-1 text-xs text-[#F2EBDD]/80 list-disc pl-4">
-                      {decoded.whoThisIsFor.map((item, i) => (
-                        <li key={i}>{item}</li>
-                      ))}
-                    </ul>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <p className="font-mono text-xs uppercase text-[#D0FF24] mb-1.5">
+                        Who This Is For
+                      </p>
+                      <ul className="space-y-1 text-xs text-[#F2EBDD]/80 list-disc pl-4">
+                        {decoded.whoThisIsFor.map((item, i) => (
+                          <li key={i}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <p className="font-mono text-xs uppercase text-[#D0FF24] mb-1.5">
+                        What to Prepare
+                      </p>
+                      <ul className="space-y-1 text-xs text-[#F2EBDD]/80 list-disc pl-4">
+                        {decoded.whatYouNeedToPrepare.map((item, i) => (
+                          <li key={i}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-mono text-xs uppercase text-[#D0FF24] mb-1.5">
-                      What to Prepare
-                    </p>
-                    <ul className="space-y-1 text-xs text-[#F2EBDD]/80 list-disc pl-4">
-                      {decoded.whatYouNeedToPrepare.map((item, i) => (
-                        <li key={i}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
 
-                {decoded.missingOrUncertain.length > 0 && (
-                  <div>
-                    <p className="font-mono text-xs uppercase text-[#FF6848] mb-1">
-                      Missing or Uncertain Details
-                    </p>
-                    <ul className="space-y-1 text-xs text-[#F2EBDD]/80 list-disc pl-4">
-                      {decoded.missingOrUncertain.map((item, i) => (
-                        <li key={i}>{item}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                  {decoded.missingOrUncertain.length > 0 && (
+                    <div>
+                      <p className="font-mono text-xs uppercase text-[#FF6848] mb-1">
+                        Missing or Uncertain Details
+                      </p>
+                      <ul className="space-y-1 text-xs text-[#F2EBDD]/80 list-disc pl-4">
+                        {decoded.missingOrUncertain.map((item, i) => (
+                          <li key={i}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
 
-                <p className="text-xs italic text-[#C7A56B] border-t border-[#F2EBDD]/15 pt-3">
-                  {decoded.honestCaveat}
-                </p>
-              </div>
-            )}
+                  <p className="text-xs italic text-[#C7A56B] border-t border-[#F2EBDD]/15 pt-3">
+                    {decoded.honestCaveat}
+                  </p>
+                </PanelReveal>
+              )}
+            </AnimatePresence>
           </section>
 
           {/* Before You Apply */}
@@ -643,14 +713,18 @@ export function OpportunityDetailPage({
       {/* Related Opportunities */}
       {related.length > 0 && (
         <section className="mt-10 pt-8 border-t border-[#141414]/15">
-          <h2 className="font-display text-2xl font-bold">Related Opportunities</h2>
-          <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <EditorialReveal>
+            <h2 className="font-display text-2xl font-bold">Related Opportunities</h2>
+          </EditorialReveal>
+          <StaggerGrid className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
             {related.map((r) => (
-              <OpportunityCard key={r.id} opportunity={r} onNavigate={onNavigate} compact />
+              <StaggerItem key={r.id}>
+                <OpportunityCard opportunity={r} onNavigate={onNavigate} compact />
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </section>
       )}
-    </div>
+    </motion.div>
   );
 }

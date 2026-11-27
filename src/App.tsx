@@ -88,9 +88,11 @@ function MotivaRouter() {
     return <HomePage onNavigate={navigate} />;
   };
 
+  const routeKey = pathname.startsWith('/admin') ? '/admin' : pathname || '/';
+
   return (
     <Layout currentPath={pathname} onNavigate={navigate}>
-      <PageTransition routeKey={pathname}>{renderView()}</PageTransition>
+      <PageTransition routeKey={routeKey}>{renderView()}</PageTransition>
     </Layout>
   );
 }

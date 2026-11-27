@@ -1,7 +1,8 @@
 import React from 'react';
 import { Compass, Layers, LogOut, Sparkles, User } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
+import { MOTIVA_EASE } from './MotionPrimitives';
 import { SignInModal } from './SignInModal';
 
 export function Layout({
@@ -56,81 +57,61 @@ export function Layout({
       <header className="md:sticky md:top-0 z-40 border-b border-[#141414]/15 bg-[#F2EBDD]/95 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Single-element brand wordmark */}
-          <button
+          <motion.button
             type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.96 }}
             onClick={() => onNavigate('/')}
             className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#141414] whitespace-nowrap shrink-0"
           >
             MOTIVA
-          </button>
+          </motion.button>
 
           {/* Zone 2: 5 concise single-line text nav links (Tablet & Desktop) */}
           <nav
             aria-label="Primary Navigation"
             className="hidden md:flex items-center gap-6 text-sm font-medium text-[#141414]/75"
           >
-            <button
-              type="button"
-              onClick={() => onNavigate('/discover')}
-              className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] ${
-                isActive('/discover')
-                  ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]'
-                  : ''
-              }`}
-            >
-              Discover
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/radar')}
-              className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] ${
-                isActive('/radar')
-                  ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]'
-                  : ''
-              }`}
-            >
-              Radar
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/playground')}
-              className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] ${
-                isActive('/playground')
-                  ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]'
-                  : ''
-              }`}
-            >
-              Playground
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/my-space')}
-              className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] ${
-                isActive('/my-space')
-                  ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]'
-                  : ''
-              }`}
-            >
-              My Space
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/admin')}
-              className={`whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] ${
-                isActive('/admin')
-                  ? 'text-[#141414] underline decoration-2 underline-offset-8 decoration-[#6548F5]'
-                  : ''
-              }`}
-            >
-              Editorial
-            </button>
+            {[
+              { path: '/discover', label: 'Discover' },
+              { path: '/radar', label: 'Radar' },
+              { path: '/playground', label: 'Playground' },
+              { path: '/my-space', label: 'My Space' },
+              { path: '/admin', label: 'Editorial' },
+            ].map((item) => {
+              const active = isActive(item.path);
+              return (
+                <motion.button
+                  key={item.path}
+                  type="button"
+                  whileTap={shouldReduce ? undefined : { scale: 0.96 }}
+                  onClick={() => onNavigate(item.path)}
+                  className={`relative py-1 whitespace-nowrap shrink-0 transition-colors hover:text-[#141414] ${
+                    active ? 'text-[#141414] font-semibold' : ''
+                  }`}
+                >
+                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="desktop-nav-underline"
+                      transition={
+                        shouldReduce
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 460, damping: 36 }
+                      }
+                      className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-[#6548F5]"
+                    />
+                  )}
+                </motion.button>
+              );
+            })}
           </nav>
 
           {/* Zone 3: 1 primary action */}
           <div className="shrink-0">
             {session ? (
-              <button
+              <motion.button
                 type="button"
+                whileTap={shouldReduce ? undefined : { scale: 0.96 }}
                 onClick={() =>
                   onNavigate(
                     session.role === 'demo_admin' || session.role === 'admin'
@@ -141,56 +122,67 @@ export function Layout({
                 className="min-h-[40px] inline-flex items-center gap-2 border border-[#141414] bg-[#141414] px-3 sm:px-3.5 py-2 text-xs font-semibold text-[#D0FF24] hover:bg-[#6548F5] hover:text-[#F2EBDD] transition-colors whitespace-nowrap shrink-0 max-w-[148px] sm:max-w-[180px]"
               >
                 <span className="truncate">{session.displayName}</span>
-              </button>
+              </motion.button>
             ) : (
-              <button
+              <motion.button
                 type="button"
+                whileTap={shouldReduce ? undefined : { scale: 0.96 }}
                 onClick={openAuthModal}
                 className="min-h-[40px] inline-flex items-center bg-[#141414] px-4 py-2 text-xs font-semibold text-[#F2EBDD] hover:bg-[#6548F5] transition-colors whitespace-nowrap shrink-0"
               >
                 Sign In
-              </button>
+              </motion.button>
             )}
           </div>
         </div>
       </header>
 
       {/* Non-sticky Demo Mode Banner */}
-      {session?.isDemo && (
-        <div className="border-b border-[#141414] bg-[#D0FF24] text-[#141414] px-4 py-2">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex flex-wrap items-center gap-2 font-mono">
-              <span className="bg-[#141414] text-[#D0FF24] px-2 py-0.5 font-bold uppercase tracking-wider">
-                DEMO MODE
-              </span>
-              <span className="leading-snug">
-                {session.role === 'demo_admin'
-                  ? 'Demo Admin Sandbox — isolated from production.'
-                  : 'Demo Account (Kwame Mensah, Accra) — isolated sample data.'}
-              </span>
+      <AnimatePresence initial={false}>
+        {session?.isDemo && (
+          <motion.div
+            initial={shouldReduce ? false : { opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={shouldReduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={shouldReduce ? { duration: 0 } : { duration: 0.22, ease: MOTIVA_EASE }}
+            className="overflow-hidden border-b border-[#141414] bg-[#D0FF24] text-[#141414]"
+          >
+            <div className="px-4 py-2">
+              <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 font-mono">
+                  <span className="bg-[#141414] text-[#D0FF24] px-2 py-0.5 font-bold uppercase tracking-wider">
+                    DEMO MODE
+                  </span>
+                  <span className="leading-snug">
+                    {session.role === 'demo_admin'
+                      ? 'Demo Admin Sandbox — isolated from production.'
+                      : 'Demo Account (Kwame Mensah, Accra) — isolated sample data.'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  {session.role === 'demo_admin' && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/admin')}
+                      className="font-semibold underline underline-offset-4 active:scale-[0.97] transition-transform"
+                    >
+                      Editorial Desk
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={logout}
+                    className="inline-flex items-center gap-1 font-semibold hover:underline underline-offset-4 active:scale-[0.97] transition-transform"
+                  >
+                    <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                    Exit Demo
+                  </button>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-3">
-              {session.role === 'demo_admin' && (
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/admin')}
-                  className="font-semibold underline underline-offset-4"
-                >
-                  Editorial Desk
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={logout}
-                className="inline-flex items-center gap-1 font-semibold hover:underline underline-offset-4"
-              >
-                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-                Exit Demo
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Main Content */}
       <main className="flex-1">{children}</main>

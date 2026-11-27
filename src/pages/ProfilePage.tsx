@@ -10,6 +10,8 @@ import {
   Sparkles,
   UserCheck,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { EditorialReveal } from '../components/MotionPrimitives';
 import { useAuth } from '../context/AuthContext';
 
 export function ProfilePage({ onNavigate }: { onNavigate: (path: string) => void }) {
@@ -22,6 +24,7 @@ export function ProfilePage({ onNavigate }: { onNavigate: (path: string) => void
     logout,
     guestBookmarks,
   } = useAuth();
+  const shouldReduce = useReducedMotion();
 
   const dna = session?.creativeDNA;
   const bookmarkCount = session ? session.bookmarks.length : guestBookmarks.length;
@@ -58,48 +61,53 @@ export function ProfilePage({ onNavigate }: { onNavigate: (path: string) => void
         <div className="mt-5 flex flex-wrap gap-2.5">
           {session ? (
             <>
-              <button
+              <motion.button
                 type="button"
+                whileTap={shouldReduce ? undefined : { scale: 0.97 }}
                 onClick={() => onNavigate('/dna')}
-                className="min-h-[44px] inline-flex items-center gap-2 bg-[#D0FF24] text-[#141414] px-4 text-xs font-bold"
+                className="min-h-[44px] inline-flex items-center gap-2 bg-[#D0FF24] text-[#141414] px-4 text-xs font-bold hover:bg-[#F2EBDD] transition-colors"
               >
                 <Edit3 className="w-4 h-4" />
                 {dna ? 'Edit Creative DNA' : 'Set Up Creative DNA'}
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
+                whileTap={shouldReduce ? undefined : { scale: 0.97 }}
                 onClick={() => onNavigate('/my-space')}
-                className="min-h-[44px] inline-flex items-center gap-2 border border-[#F2EBDD]/35 px-4 text-xs font-semibold text-[#F2EBDD]"
+                className="min-h-[44px] inline-flex items-center gap-2 border border-[#F2EBDD]/35 px-4 text-xs font-semibold text-[#F2EBDD] hover:border-[#D0FF24] transition-colors"
               >
                 Open My Space
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
+                whileTap={shouldReduce ? undefined : { scale: 0.97 }}
                 onClick={logout}
                 className="min-h-[44px] inline-flex items-center gap-1.5 px-3 text-xs font-mono text-[#FF6848]"
               >
                 <LogOut className="w-4 h-4" />
                 Sign Out
-              </button>
+              </motion.button>
             </>
           ) : (
             <>
-              <button
+              <motion.button
                 type="button"
+                whileTap={shouldReduce ? undefined : { scale: 0.97 }}
                 onClick={openAuthModal}
-                className="min-h-[46px] inline-flex items-center gap-2 bg-[#D0FF24] text-[#141414] px-4 text-xs sm:text-sm font-bold"
+                className="min-h-[46px] inline-flex items-center gap-2 bg-[#D0FF24] text-[#141414] px-4 text-xs sm:text-sm font-bold hover:bg-[#F2EBDD] transition-colors"
               >
                 Sign In / Continue with Google
                 <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
+                whileTap={shouldReduce ? undefined : { scale: 0.97 }}
                 onClick={() => void loginDemoUser().then(() => onNavigate('/my-space'))}
-                className="min-h-[46px] inline-flex items-center gap-2 border border-[#F2EBDD]/35 px-4 text-xs sm:text-sm font-semibold text-[#F2EBDD]"
+                className="min-h-[46px] inline-flex items-center gap-2 border border-[#F2EBDD]/35 px-4 text-xs sm:text-sm font-semibold text-[#F2EBDD] hover:border-[#D0FF24] transition-colors"
               >
                 <UserCheck className="w-4 h-4 text-[#D0FF24]" />
                 Explore with Demo Account
-              </button>
+              </motion.button>
             </>
           )}
         </div>
@@ -136,124 +144,135 @@ export function ProfilePage({ onNavigate }: { onNavigate: (path: string) => void
       )}
 
       {/* Quick Ecosystem Links (clean mobile touch rows) */}
-      <section className="border border-[#141414]/20 bg-white divide-y divide-[#141414]/15">
-        <button
-          type="button"
-          onClick={() => onNavigate('/dna')}
-          className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between text-left hover:bg-[#F2EBDD]/50"
-        >
-          <span className="flex items-center gap-3">
-            <Sparkles className="w-5 h-5 text-[#6548F5] shrink-0" />
-            <span>
-              <span className="block text-sm font-bold">Creative DNA Onboarding</span>
-              <span className="block text-xs text-[#141414]/65">
-                Customise your disciplines, skills & goals
+      <EditorialReveal>
+        <section className="border border-[#141414]/20 bg-white divide-y divide-[#141414]/15">
+          <motion.button
+            type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.988 }}
+            onClick={() => onNavigate('/dna')}
+            className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between text-left hover:bg-[#F2EBDD]/50 transition-colors"
+          >
+            <span className="flex items-center gap-3">
+              <Sparkles className="w-5 h-5 text-[#6548F5] shrink-0" />
+              <span>
+                <span className="block text-sm font-bold">Creative DNA Onboarding</span>
+                <span className="block text-xs text-[#141414]/65">
+                  Customise your disciplines, skills & goals
+                </span>
               </span>
             </span>
-          </span>
-          <ArrowRight className="w-4 h-4 text-[#141414]/50 shrink-0" />
-        </button>
+            <ArrowRight className="w-4 h-4 text-[#141414]/50 shrink-0" />
+          </motion.button>
 
-        <button
-          type="button"
-          onClick={() => onNavigate('/radar')}
-          className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between text-left hover:bg-[#F2EBDD]/50"
-        >
-          <span className="flex items-center gap-3">
-            <Radar className="w-5 h-5 text-[#547B70] shrink-0" />
-            <span>
-              <span className="block text-sm font-bold">Gemini Opportunity Radar</span>
-              <span className="block text-xs text-[#141414]/65">
-                Scan live Google Search for verified programmes
+          <motion.button
+            type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.988 }}
+            onClick={() => onNavigate('/radar')}
+            className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between text-left hover:bg-[#F2EBDD]/50 transition-colors"
+          >
+            <span className="flex items-center gap-3">
+              <Radar className="w-5 h-5 text-[#547B70] shrink-0" />
+              <span>
+                <span className="block text-sm font-bold">Gemini Opportunity Radar</span>
+                <span className="block text-xs text-[#141414]/65">
+                  Scan live Google Search for verified programmes
+                </span>
               </span>
             </span>
-          </span>
-          <ArrowRight className="w-4 h-4 text-[#141414]/50 shrink-0" />
-        </button>
+            <ArrowRight className="w-4 h-4 text-[#141414]/50 shrink-0" />
+          </motion.button>
 
-        <button
-          type="button"
-          onClick={() => onNavigate('/submit')}
-          className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between text-left hover:bg-[#F2EBDD]/50"
-        >
-          <span className="flex items-center gap-3">
-            <FilePlus2 className="w-5 h-5 text-[#FF6848] shrink-0" />
-            <span>
-              <span className="block text-sm font-bold">Submit an Opportunity</span>
-              <span className="block text-xs text-[#141414]/65">
-                Route a call through Gemini evidence checks
+          <motion.button
+            type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.988 }}
+            onClick={() => onNavigate('/submit')}
+            className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between text-left hover:bg-[#F2EBDD]/50 transition-colors"
+          >
+            <span className="flex items-center gap-3">
+              <FilePlus2 className="w-5 h-5 text-[#FF6848] shrink-0" />
+              <span>
+                <span className="block text-sm font-bold">Submit an Opportunity</span>
+                <span className="block text-xs text-[#141414]/65">
+                  Route a call through Gemini evidence checks
+                </span>
               </span>
             </span>
-          </span>
-          <ArrowRight className="w-4 h-4 text-[#141414]/50 shrink-0" />
-        </button>
+            <ArrowRight className="w-4 h-4 text-[#141414]/50 shrink-0" />
+          </motion.button>
 
-        <button
-          type="button"
-          onClick={() => onNavigate('/discover')}
-          className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between text-left hover:bg-[#F2EBDD]/50"
-        >
-          <span className="flex items-center gap-3">
-            <Compass className="w-5 h-5 text-[#141414] shrink-0" />
-            <span>
-              <span className="block text-sm font-bold">
-                Saved Opportunities ({bookmarkCount})
-              </span>
-              <span className="block text-xs text-[#141414]/65">
-                Browse or revisit your bookmarked calls
+          <motion.button
+            type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.988 }}
+            onClick={() => onNavigate('/discover')}
+            className="w-full min-h-[56px] px-4 py-3 flex items-center justify-between text-left hover:bg-[#F2EBDD]/50 transition-colors"
+          >
+            <span className="flex items-center gap-3">
+              <Compass className="w-5 h-5 text-[#141414] shrink-0" />
+              <span>
+                <span className="block text-sm font-bold">
+                  Saved Opportunities ({bookmarkCount})
+                </span>
+                <span className="block text-xs text-[#141414]/65">
+                  Browse or revisit your bookmarked calls
+                </span>
               </span>
             </span>
-          </span>
-          <ArrowRight className="w-4 h-4 text-[#141414]/50 shrink-0" />
-        </button>
-      </section>
+            <ArrowRight className="w-4 h-4 text-[#141414]/50 shrink-0" />
+          </motion.button>
+        </section>
+      </EditorialReveal>
 
       {/* Presentation & Editorial Access (kept out of customer bottom bar!) */}
-      <section className="border border-[#6548F5]/40 bg-[#6548F5]/8 p-5 space-y-3">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-[#6548F5]" />
-          <h2 className="font-display text-base font-bold">
-            Editorial Desk & Presentation Mode
-          </h2>
-        </div>
-        <p className="text-xs leading-relaxed text-[#141414]/80">
-          Supervise Gemini discoveries, inspect sources, resolve user reports, and test corrections
-          safely in Demo Admin mode without touching production data.
-        </p>
-        <div className="flex flex-wrap gap-2.5">
-          {session?.role === 'demo_admin' || session?.role === 'admin' ? (
-            <button
-              type="button"
-              onClick={() => onNavigate('/admin')}
-              className="min-h-[44px] bg-[#6548F5] text-[#F2EBDD] px-4 text-xs font-bold"
-            >
-              Open Editorial Desk
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => void loginDemoAdmin().then(() => onNavigate('/admin'))}
-              className="min-h-[44px] bg-[#6548F5] text-[#F2EBDD] px-4 text-xs font-bold"
-            >
-              Open Demo Admin Sandbox
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => onNavigate('/how-it-works')}
-            className="min-h-[44px] inline-flex items-center gap-1.5 border border-[#141414]/25 bg-white px-4 text-xs font-semibold"
-          >
-            <Info className="w-3.5 h-3.5" />
-            How MOTIVA Verifies
-          </button>
-        </div>
-        {authConfig && (
-          <p className="text-[11px] font-mono text-[#141414]/60">
-            Storage: {authConfig.persistenceMode} · Google OAuth:{' '}
-            {authConfig.googleAuthConfigured ? 'Enabled' : 'Not configured'}
+      <EditorialReveal delay={0.05}>
+        <section className="border border-[#6548F5]/40 bg-[#6548F5]/8 p-5 space-y-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-[#6548F5]" />
+            <h2 className="font-display text-base font-bold">
+              Editorial Desk & Presentation Mode
+            </h2>
+          </div>
+          <p className="text-xs leading-relaxed text-[#141414]/80">
+            Supervise Gemini discoveries, inspect sources, resolve user reports, and test corrections
+            safely in Demo Admin mode without touching production data.
           </p>
-        )}
-      </section>
+          <div className="flex flex-wrap gap-2.5">
+            {session?.role === 'demo_admin' || session?.role === 'admin' ? (
+              <motion.button
+                type="button"
+                whileTap={shouldReduce ? undefined : { scale: 0.97 }}
+                onClick={() => onNavigate('/admin')}
+                className="min-h-[44px] bg-[#6548F5] text-[#F2EBDD] px-4 text-xs font-bold hover:bg-[#141414] transition-colors"
+              >
+                Open Editorial Desk
+              </motion.button>
+            ) : (
+              <motion.button
+                type="button"
+                whileTap={shouldReduce ? undefined : { scale: 0.97 }}
+                onClick={() => void loginDemoAdmin().then(() => onNavigate('/admin'))}
+                className="min-h-[44px] bg-[#6548F5] text-[#F2EBDD] px-4 text-xs font-bold hover:bg-[#141414] transition-colors"
+              >
+                Open Demo Admin Sandbox
+              </motion.button>
+            )}
+            <motion.button
+              type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.97 }}
+              onClick={() => onNavigate('/how-it-works')}
+              className="min-h-[44px] inline-flex items-center gap-1.5 border border-[#141414]/25 bg-white px-4 text-xs font-semibold hover:border-[#141414] transition-colors"
+            >
+              <Info className="w-3.5 h-3.5" />
+              How MOTIVA Verifies
+            </motion.button>
+          </div>
+          {authConfig && (
+            <p className="text-[11px] font-mono text-[#141414]/60">
+              Storage: {authConfig.persistenceMode} · Google OAuth:{' '}
+              {authConfig.googleAuthConfigured ? 'Enabled' : 'Not configured'}
+            </p>
+          )}
+        </section>
+      </EditorialReveal>
     </div>
   );
 }

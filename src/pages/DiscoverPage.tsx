@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Radar, Search, SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
+import {
+  ExpandableSection,
+  MOTIVA_EASE,
+  MountStaggerGrid,
+  PanelReveal,
+  StaggerItem,
+} from '../components/MotionPrimitives';
 import { OpportunityCard } from '../components/OpportunityCard';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
@@ -327,38 +333,42 @@ export function DiscoverPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
+          <motion.button
             type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.97 }}
             onClick={handleQuickRadarScan}
             disabled={radarRunning}
             className="min-h-[44px] flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 bg-[#6548F5] px-4 py-2 text-xs font-bold text-[#F2EBDD] hover:bg-[#141414] transition-colors disabled:opacity-60 whitespace-nowrap"
           >
             <Radar className={`w-4 h-4 ${radarRunning ? 'animate-spin' : ''}`} aria-hidden="true" />
             {radarRunning ? 'Scanning Web...' : 'Run Gemini Radar'}
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.97 }}
             onClick={() => onNavigate('/submit')}
             className="min-h-[44px] inline-flex items-center border border-[#141414]/30 px-4 py-2 text-xs font-semibold hover:border-[#141414] transition-colors whitespace-nowrap"
           >
             Submit Call
-          </button>
+          </motion.button>
         </div>
       </div>
 
-      {radarNotice && (
-        <div className="mt-4 border border-[#6548F5] bg-[#6548F5]/10 px-4 py-3 text-xs sm:text-sm text-[#141414] flex items-start justify-between gap-3">
-          <span>{radarNotice}</span>
-          <button
-            type="button"
-            onClick={() => setRadarNotice(null)}
-            aria-label="Dismiss radar notice"
-            className="shrink-0 p-1"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
+      <ExpandableSection isOpen={Boolean(radarNotice)}>
+        {radarNotice && (
+          <div className="mt-4 border border-[#6548F5] bg-[#6548F5]/10 px-4 py-3 text-xs sm:text-sm text-[#141414] flex items-start justify-between gap-3">
+            <span>{radarNotice}</span>
+            <button
+              type="button"
+              onClick={() => setRadarNotice(null)}
+              aria-label="Dismiss radar notice"
+              className="shrink-0 p-1 active:scale-90 transition-transform"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+      </ExpandableSection>
 
       {/* Search & Controls */}
       <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
@@ -390,8 +400,9 @@ export function DiscoverPage({
             <option value="recently_discovered">Recently Discovered</option>
           </select>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.96 }}
             onClick={() => setShowFilters((s) => !s)}
             aria-expanded={showFilters}
             className={`min-h-[48px] inline-flex items-center gap-2 border px-4 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
@@ -402,7 +413,7 @@ export function DiscoverPage({
           >
             <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
             <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -415,101 +426,129 @@ export function DiscoverPage({
         {CATEGORIES.map((c) => {
           const active = category === c;
           return (
-            <button
+            <motion.button
               key={c}
               type="button"
               role="tab"
               aria-selected={active}
+              whileTap={shouldReduce ? undefined : { scale: 0.95 }}
               onClick={() => setCategory(c)}
               className={`relative min-h-[40px] px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 border transition-colors ${
                 active
-                  ? 'bg-[#141414] text-[#D0FF24] border-[#141414]'
+                  ? 'text-[#D0FF24] border-[#141414]'
                   : 'bg-[#F2EBDD] text-[#141414]/80 border-[#141414]/20 hover:border-[#141414]'
               }`}
             >
-              {c}
-            </button>
+              {active && (
+                <motion.span
+                  layoutId="discover-category-pill"
+                  transition={
+                    shouldReduce
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 450, damping: 35 }
+                  }
+                  className="absolute inset-0 bg-[#141414]"
+                />
+              )}
+              <span className="relative z-10">{c}</span>
+            </motion.button>
           );
         })}
       </div>
 
       {/* Active Discipline Chip Indicator if selected */}
-      {discipline !== 'All' && (
-        <div className="mt-2.5 flex items-center gap-2 text-xs">
-          <span className="font-mono text-[#141414]/70">Discipline:</span>
-          <button
-            type="button"
-            onClick={() => setDiscipline('All')}
-            className="min-h-[34px] inline-flex items-center gap-1.5 bg-[#6548F5] text-[#F2EBDD] px-3 font-semibold"
-          >
-            <span>{discipline}</span>
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
+      <ExpandableSection isOpen={discipline !== 'All'}>
+        {discipline !== 'All' && (
+          <div className="mt-2.5 flex items-center gap-2 text-xs">
+            <span className="font-mono text-[#141414]/70">Discipline:</span>
+            <motion.button
+              type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.95 }}
+              onClick={() => setDiscipline('All')}
+              className="min-h-[34px] inline-flex items-center gap-1.5 bg-[#6548F5] text-[#F2EBDD] px-3 font-semibold"
+            >
+              <span>{discipline}</span>
+              <X className="w-3.5 h-3.5" />
+            </motion.button>
+          </div>
+        )}
+      </ExpandableSection>
 
       {/* Desktop Inline Filter Panel */}
-      {showFilters && (
-        <div className="hidden md:block mt-4 border border-[#141414]/20 bg-white p-5">
-          {filterFields}
-          <div className="mt-4 pt-3 border-t border-[#141414]/15 flex justify-end">
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="min-h-[40px] text-xs font-semibold underline underline-offset-4 hover:text-[#FF6848]"
-            >
-              Reset All Filters
-            </button>
+      <div className="hidden md:block">
+        <ExpandableSection isOpen={showFilters}>
+          <div className="mt-4 border border-[#141414]/20 bg-white p-5">
+            {filterFields}
+            <div className="mt-4 pt-3 border-t border-[#141414]/15 flex justify-end">
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="min-h-[40px] text-xs font-semibold underline underline-offset-4 hover:text-[#FF6848] active:scale-[0.97] transition-transform"
+              >
+                Reset All Filters
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        </ExpandableSection>
+      </div>
 
       {/* Mobile Bottom Sheet Filter Drawer */}
       <AnimatePresence>
         {showFilters && (
-          <div className="md:hidden fixed inset-0 z-50 flex items-end bg-[#141414]/70 backdrop-blur-xs">
+          <motion.div
+            initial={shouldReduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={shouldReduce ? { opacity: 0 } : { opacity: 0 }}
+            transition={{ duration: 0.18, ease: MOTIVA_EASE }}
+            onClick={() => setShowFilters(false)}
+            className="md:hidden fixed inset-0 z-50 flex items-end bg-[#141414]/70 backdrop-blur-xs"
+          >
             <motion.div
               initial={shouldReduce ? false : { y: '100%' }}
               animate={{ y: 0 }}
-              exit={shouldReduce ? undefined : { y: '100%' }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              exit={shouldReduce ? { opacity: 0 } : { y: '100%' }}
+              transition={{ duration: 0.24, ease: MOTIVA_EASE }}
+              onClick={(e) => e.stopPropagation()}
               className="w-full max-h-[85vh] flex flex-col bg-[#F2EBDD] border-t border-[#141414] rounded-t-2xl shadow-2xl"
             >
               <div className="px-5 pt-3 pb-3 border-b border-[#141414]/15">
                 <div className="w-10 h-1 bg-[#141414]/25 rounded-full mx-auto mb-3" />
                 <div className="flex items-center justify-between">
                   <h2 className="font-display text-lg font-bold">Filter Opportunities</h2>
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={shouldReduce ? undefined : { scale: 0.9 }}
                     onClick={() => setShowFilters(false)}
                     aria-label="Close filters"
                     className="min-h-[44px] min-w-[44px] flex items-center justify-center"
                   >
                     <X className="w-5 h-5" />
-                  </button>
+                  </motion.button>
                 </div>
               </div>
 
               <div className="flex-1 overflow-y-auto p-5">{filterFields}</div>
 
               <div className="p-4 pb-safe border-t border-[#141414]/15 bg-white flex items-center gap-3">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={shouldReduce ? undefined : { scale: 0.97 }}
                   onClick={resetFilters}
                   className="min-h-[48px] px-4 border border-[#141414]/30 text-xs font-semibold"
                 >
                   Reset
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileTap={shouldReduce ? undefined : { scale: 0.97 }}
                   onClick={() => setShowFilters(false)}
                   className="flex-1 min-h-[48px] bg-[#141414] text-[#D0FF24] text-sm font-bold"
                 >
                   Show {opportunities.length} Results
-                </button>
+                </motion.button>
               </div>
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -521,47 +560,70 @@ export function DiscoverPage({
       </div>
 
       {/* Results Grid */}
-      {error ? (
-        <div className="mt-5 border border-[#FF6848] bg-[#FF6848]/10 p-5 text-sm">{error}</div>
-      ) : loading ? (
-        <div className="mt-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-64 border border-[#141414]/15 bg-[#141414]/5 animate-pulse" />
-          ))}
-        </div>
-      ) : opportunities.length === 0 ? (
-        <div className="mt-6 border border-[#141414]/20 bg-white p-6 sm:p-8 text-center">
-          <p className="font-display text-xl font-bold">No matching active opportunities</p>
-          <p className="mt-2 text-sm text-[#141414]/75 max-w-md mx-auto">
-            Try clearing filters, or scan the live web with Gemini Radar for this discipline.
-          </p>
-          <div className="mt-5 flex flex-col sm:flex-row justify-center gap-3">
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="min-h-[44px] border border-[#141414] px-5 py-2 text-xs font-semibold"
-            >
-              Reset All Filters
-            </button>
-            <button
-              type="button"
-              onClick={handleQuickRadarScan}
-              disabled={radarRunning}
-              className="min-h-[44px] bg-[#6548F5] px-5 py-2 text-xs font-bold text-[#F2EBDD]"
-            >
-              {radarRunning ? 'Scanning...' : 'Search Web with Gemini Radar'}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <StaggerGrid className="mt-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {opportunities.map((opp) => (
-            <StaggerItem key={opp.id}>
-              <OpportunityCard opportunity={opp} onNavigate={onNavigate} />
-            </StaggerItem>
-          ))}
-        </StaggerGrid>
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        {error ? (
+          <PanelReveal key="discover-error" className="mt-5">
+            <div className="border border-[#FF6848] bg-[#FF6848]/10 p-5 text-sm">{error}</div>
+          </PanelReveal>
+        ) : loading ? (
+          <motion.div
+            key="discover-loading"
+            initial={shouldReduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={shouldReduce ? { opacity: 0 } : { opacity: 0 }}
+            transition={{ duration: 0.14 }}
+            className="mt-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+          >
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="h-64 border border-[#141414]/15 bg-[#141414]/5 animate-pulse" />
+            ))}
+          </motion.div>
+        ) : opportunities.length === 0 ? (
+          <PanelReveal key="discover-empty" className="mt-6">
+            <div className="border border-[#141414]/20 bg-white p-6 sm:p-8 text-center">
+              <p className="font-display text-xl font-bold">No matching active opportunities</p>
+              <p className="mt-2 text-sm text-[#141414]/75 max-w-md mx-auto">
+                Try clearing filters, or scan the live web with Gemini Radar for this discipline.
+              </p>
+              <div className="mt-5 flex flex-col sm:flex-row justify-center gap-3">
+                <motion.button
+                  type="button"
+                  whileTap={shouldReduce ? undefined : { scale: 0.97 }}
+                  onClick={resetFilters}
+                  className="min-h-[44px] border border-[#141414] px-5 py-2 text-xs font-semibold"
+                >
+                  Reset All Filters
+                </motion.button>
+                <motion.button
+                  type="button"
+                  whileTap={shouldReduce ? undefined : { scale: 0.97 }}
+                  onClick={handleQuickRadarScan}
+                  disabled={radarRunning}
+                  className="min-h-[44px] bg-[#6548F5] px-5 py-2 text-xs font-bold text-[#F2EBDD]"
+                >
+                  {radarRunning ? 'Scanning...' : 'Search Web with Gemini Radar'}
+                </motion.button>
+              </div>
+            </div>
+          </PanelReveal>
+        ) : (
+          <motion.div
+            key={`discover-results-${category}-${discipline}-${sort}-${opportunities.length}`}
+            initial={shouldReduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={shouldReduce ? { opacity: 0 } : { opacity: 0 }}
+            transition={{ duration: 0.16, ease: MOTIVA_EASE }}
+          >
+            <MountStaggerGrid className="mt-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {opportunities.map((opp) => (
+                <StaggerItem key={opp.id}>
+                  <OpportunityCard opportunity={opp} onNavigate={onNavigate} />
+                </StaggerItem>
+              ))}
+            </MountStaggerGrid>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

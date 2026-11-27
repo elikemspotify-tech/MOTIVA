@@ -10,6 +10,8 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ExpandableSection, MOTIVA_EASE, PanelReveal } from '../components/MotionPrimitives';
 import { ReliabilityStamp } from '../components/ReliabilityBadge';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
@@ -47,6 +49,7 @@ export function EditorialDeskPage({
   onNavigate: (path: string) => void;
 }) {
   const { session, authConfig, loginDemoAdmin, loginAdminPasscode } = useAuth();
+  const shouldReduce = useReducedMotion();
   const [passcode, setPasscode] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -299,50 +302,71 @@ export function EditorialDeskPage({
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
+          <motion.button
             type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.97 }}
             onClick={handleRunRadar}
             disabled={radarScanning}
-            className="min-h-[44px] inline-flex items-center gap-2 bg-[#6548F5] px-4 text-xs font-bold text-[#F2EBDD] hover:bg-[#141414] disabled:opacity-50"
+            className="min-h-[44px] inline-flex items-center gap-2 bg-[#6548F5] px-4 text-xs font-bold text-[#F2EBDD] hover:bg-[#141414] disabled:opacity-50 transition-colors"
           >
             <Radar className={`w-4 h-4 ${radarScanning ? 'animate-spin' : ''}`} />
             {radarScanning ? 'Running Radar...' : 'Run Gemini Radar'}
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.97 }}
             onClick={() => void loadOverview()}
-            className="min-h-[44px] inline-flex items-center gap-1.5 border border-[#141414]/30 px-3.5 text-xs font-semibold"
+            className="min-h-[44px] inline-flex items-center gap-1.5 border border-[#141414]/30 px-3.5 text-xs font-semibold hover:border-[#141414] transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
-          </button>
+          </motion.button>
         </div>
       </div>
 
       {/* Sub-navigation */}
       <div className="mt-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-        {subTabs.map((t) => (
-          <button
-            key={t.path}
-            type="button"
-            onClick={() => onNavigate(t.path)}
-            className={`min-h-[42px] px-4 text-xs font-semibold whitespace-nowrap shrink-0 border ${
-              activeTab === t.path
-                ? 'bg-[#141414] text-[#D0FF24] border-[#141414]'
-                : 'bg-white text-[#141414] border-[#141414]/20 hover:border-[#141414]'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+        {subTabs.map((t) => {
+          const active = activeTab === t.path;
+          return (
+            <motion.button
+              key={t.path}
+              type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.96 }}
+              onClick={() => onNavigate(t.path)}
+              className={`relative min-h-[42px] px-4 text-xs font-semibold whitespace-nowrap shrink-0 border transition-colors ${
+                active
+                  ? 'text-[#D0FF24] border-[#141414]'
+                  : 'bg-white text-[#141414] border-[#141414]/20 hover:border-[#141414]'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="editorial-subtab-pill"
+                  transition={
+                    shouldReduce
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 450, damping: 35 }
+                  }
+                  className="absolute inset-0 bg-[#141414]"
+                />
+              )}
+              <span className="relative z-10">{t.label}</span>
+            </motion.button>
+          );
+        })}
       </div>
 
-      {error && (
-        <div className="mt-4 border border-[#FF6848] bg-[#FF6848]/10 p-3 text-xs">{error}</div>
-      )}
+      <ExpandableSection isOpen={Boolean(error)}>
+        {error && (
+          <div className="mt-4 border border-[#FF6848] bg-[#FF6848]/10 p-3 text-xs">{error}</div>
+        )}
+      </ExpandableSection>
 
-      {/* TAB: OVERVIEW */}
-      {activeTab === '/admin' && data && (
+      <AnimatePresence mode="wait" initial={false}>
+        <PanelReveal key={activeTab}>
+          {/* TAB: OVERVIEW */}
+          {activeTab === '/admin' && data && (
         <div className="mt-6 space-y-8">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="border border-[#141414]/20 bg-white p-3.5 sm:p-4 min-w-0">
@@ -533,17 +557,18 @@ export function EditorialDeskPage({
               ))}
             </div>
 
-            <button
+            <motion.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.97 }}
               onClick={() => setShowCreate((v) => !v)}
-              className="min-h-[44px] inline-flex items-center gap-1.5 bg-[#D0FF24] border border-[#141414] px-4 text-xs font-bold"
+              className="min-h-[44px] inline-flex items-center gap-1.5 bg-[#D0FF24] border border-[#141414] px-4 text-xs font-bold hover:bg-[#141414] hover:text-[#D0FF24] transition-colors"
             >
               <Plus className="w-4 h-4" />
               Create Listing Manually
-            </button>
+            </motion.button>
           </div>
 
-          {showCreate && (
+          <ExpandableSection isOpen={showCreate}>
             <form
               onSubmit={handleCreateSubmit}
               className="border border-[#141414] bg-white p-5 space-y-3"
@@ -604,14 +629,15 @@ export function EditorialDeskPage({
                 onChange={(e) => setCreateForm({ ...createForm, description: e.target.value })}
                 className="w-full border border-[#141414]/25 p-3 text-xs"
               />
-              <button
+              <motion.button
                 type="submit"
-                className="min-h-[44px] bg-[#141414] text-[#D0FF24] px-5 text-xs font-bold"
+                whileTap={shouldReduce ? undefined : { scale: 0.97 }}
+                className="min-h-[44px] bg-[#141414] text-[#D0FF24] px-5 text-xs font-bold hover:bg-[#6548F5] hover:text-[#F2EBDD] transition-colors"
               >
                 Save Listing
-              </button>
+              </motion.button>
             </form>
-          )}
+          </ExpandableSection>
 
           <div className="space-y-3">
             {filteredOpps.map((o) => (
@@ -749,104 +775,122 @@ export function EditorialDeskPage({
           </dl>
         </div>
       )}
+        </PanelReveal>
+      </AnimatePresence>
 
       {/* Inline Edit Modal */}
-      {editingOpp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141414]/80 p-4">
-          <form
-            onSubmit={handleEditSave}
-            className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#F2EBDD] border border-[#141414] p-6 space-y-3"
+      <AnimatePresence>
+        {editingOpp && (
+          <motion.div
+            initial={shouldReduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: MOTIVA_EASE }}
+            onClick={() => setEditingOpp(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#141414]/80 p-4"
           >
-            <h3 className="font-display text-xl font-bold">Correct Opportunity Details</h3>
-            <label className="block text-xs">
-              <span className="font-mono uppercase">Title</span>
-              <input
-                value={editingOpp.title}
-                onChange={(e) => setEditingOpp({ ...editingOpp, title: e.target.value })}
-                className="mt-1 w-full min-h-[42px] border border-[#141414]/25 bg-white px-3"
-              />
-            </label>
-            <label className="block text-xs">
-              <span className="font-mono uppercase">Organisation</span>
-              <input
-                value={editingOpp.organisation}
-                onChange={(e) => setEditingOpp({ ...editingOpp, organisation: e.target.value })}
-                className="mt-1 w-full min-h-[42px] border border-[#141414]/25 bg-white px-3"
-              />
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              <label className="block">
-                <span className="font-mono uppercase">Deadline</span>
+            <motion.form
+              initial={shouldReduce ? false : { opacity: 0, y: 18, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={shouldReduce ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.22, ease: MOTIVA_EASE }}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={handleEditSave}
+              className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#F2EBDD] border border-[#141414] p-6 space-y-3"
+            >
+              <h3 className="font-display text-xl font-bold">Correct Opportunity Details</h3>
+              <label className="block text-xs">
+                <span className="font-mono uppercase">Title</span>
                 <input
-                  value={editingOpp.deadline}
-                  onChange={(e) => setEditingOpp({ ...editingOpp, deadline: e.target.value })}
+                  value={editingOpp.title}
+                  onChange={(e) => setEditingOpp({ ...editingOpp, title: e.target.value })}
                   className="mt-1 w-full min-h-[42px] border border-[#141414]/25 bg-white px-3"
                 />
               </label>
-              <label className="block">
-                <span className="font-mono uppercase">Reliability</span>
+              <label className="block text-xs">
+                <span className="font-mono uppercase">Organisation</span>
+                <input
+                  value={editingOpp.organisation}
+                  onChange={(e) => setEditingOpp({ ...editingOpp, organisation: e.target.value })}
+                  className="mt-1 w-full min-h-[42px] border border-[#141414]/25 bg-white px-3"
+                />
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <label className="block">
+                  <span className="font-mono uppercase">Deadline</span>
+                  <input
+                    value={editingOpp.deadline}
+                    onChange={(e) => setEditingOpp({ ...editingOpp, deadline: e.target.value })}
+                    className="mt-1 w-full min-h-[42px] border border-[#141414]/25 bg-white px-3"
+                  />
+                </label>
+                <label className="block">
+                  <span className="font-mono uppercase">Reliability</span>
+                  <select
+                    value={editingOpp.verificationStatus}
+                    onChange={(e) =>
+                      setEditingOpp({
+                        ...editingOpp,
+                        verificationStatus: e.target.value as VerificationStatus,
+                      })
+                    }
+                    className="mt-1 w-full min-h-[42px] border border-[#141414]/25 bg-white px-3"
+                  >
+                    <option value="VERIFIED">VERIFIED</option>
+                    <option value="VERIFIABLE">VERIFIABLE</option>
+                    <option value="UNVERIFIED">UNVERIFIED</option>
+                  </select>
+                </label>
+              </div>
+              <label className="block text-xs">
+                <span className="font-mono uppercase">Publication Status</span>
                 <select
-                  value={editingOpp.verificationStatus}
+                  value={editingOpp.publicationStatus}
                   onChange={(e) =>
                     setEditingOpp({
                       ...editingOpp,
-                      verificationStatus: e.target.value as VerificationStatus,
+                      publicationStatus: e.target.value as PublicationStatus,
                     })
                   }
                   className="mt-1 w-full min-h-[42px] border border-[#141414]/25 bg-white px-3"
                 >
-                  <option value="VERIFIED">VERIFIED</option>
-                  <option value="VERIFIABLE">VERIFIABLE</option>
-                  <option value="UNVERIFIED">UNVERIFIED</option>
+                  <option value="published">published</option>
+                  <option value="internal_only">internal_only</option>
+                  <option value="archived">archived</option>
                 </select>
               </label>
-            </div>
-            <label className="block text-xs">
-              <span className="font-mono uppercase">Publication Status</span>
-              <select
-                value={editingOpp.publicationStatus}
-                onChange={(e) =>
-                  setEditingOpp({
-                    ...editingOpp,
-                    publicationStatus: e.target.value as PublicationStatus,
-                  })
-                }
-                className="mt-1 w-full min-h-[42px] border border-[#141414]/25 bg-white px-3"
-              >
-                <option value="published">published</option>
-                <option value="internal_only">internal_only</option>
-                <option value="archived">archived</option>
-              </select>
-            </label>
-            <label className="block text-xs">
-              <span className="font-mono uppercase">Verification Explanation</span>
-              <textarea
-                rows={3}
-                value={editingOpp.verificationExplanation}
-                onChange={(e) =>
-                  setEditingOpp({ ...editingOpp, verificationExplanation: e.target.value })
-                }
-                className="mt-1 w-full border border-[#141414]/25 bg-white p-2.5"
-              />
-            </label>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setEditingOpp(null)}
-                className="min-h-[42px] border border-[#141414]/30 px-4 text-xs font-semibold"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="min-h-[42px] bg-[#141414] text-[#D0FF24] px-5 text-xs font-bold"
-              >
-                Save Corrections
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+              <label className="block text-xs">
+                <span className="font-mono uppercase">Verification Explanation</span>
+                <textarea
+                  rows={3}
+                  value={editingOpp.verificationExplanation}
+                  onChange={(e) =>
+                    setEditingOpp({ ...editingOpp, verificationExplanation: e.target.value })
+                  }
+                  className="mt-1 w-full border border-[#141414]/25 bg-white p-2.5"
+                />
+              </label>
+              <div className="flex justify-end gap-2 pt-2">
+                <motion.button
+                  type="button"
+                  whileTap={shouldReduce ? undefined : { scale: 0.96 }}
+                  onClick={() => setEditingOpp(null)}
+                  className="min-h-[42px] border border-[#141414]/30 px-4 text-xs font-semibold"
+                >
+                  Cancel
+                </motion.button>
+                <motion.button
+                  type="submit"
+                  whileTap={shouldReduce ? undefined : { scale: 0.96 }}
+                  className="min-h-[42px] bg-[#141414] text-[#D0FF24] px-5 text-xs font-bold hover:bg-[#6548F5] hover:text-[#F2EBDD] transition-colors"
+                >
+                  Save Corrections
+                </motion.button>
+              </div>
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

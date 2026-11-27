@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ExpandableSection, MOTIVA_EASE } from '../components/MotionPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { CreativeDNA, Discipline, ExperienceLevel, OpportunityCategory } from '../types/motiva';
 
@@ -145,13 +146,14 @@ export function CreativeDNAPage({ onNavigate }: { onNavigate: (path: string) => 
           </h1>
         </div>
         {!session && (
-          <button
+          <motion.button
             type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.97 }}
             onClick={() => void loginDemoUser().then(() => onNavigate('/my-space'))}
-            className="min-h-[44px] w-full sm:w-auto border border-[#141414] bg-[#D0FF24] px-3.5 text-xs font-bold"
+            className="min-h-[44px] w-full sm:w-auto border border-[#141414] bg-[#D0FF24] px-3.5 text-xs font-bold hover:bg-[#141414] hover:text-[#D0FF24] transition-colors"
           >
             Load Demo Profile Instead
-          </button>
+          </motion.button>
         )}
       </div>
 
@@ -162,9 +164,10 @@ export function CreativeDNAPage({ onNavigate }: { onNavigate: (path: string) => 
           const active = sNum === step;
           const done = sNum < step;
           return (
-            <button
+            <motion.button
               key={lbl}
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.96 }}
               onClick={() => goStep(sNum)}
               className={`min-h-[40px] px-1.5 text-[11px] font-mono border transition-colors truncate ${
                 active
@@ -175,7 +178,7 @@ export function CreativeDNAPage({ onNavigate }: { onNavigate: (path: string) => 
               }`}
             >
               0{sNum} {lbl}
-            </button>
+            </motion.button>
           );
         })}
       </div>
@@ -196,7 +199,7 @@ export function CreativeDNAPage({ onNavigate }: { onNavigate: (path: string) => 
             initial={shouldReduce ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={shouldReduce ? undefined : { opacity: 0, y: -6 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.2, ease: MOTIVA_EASE }}
           >
             {step === 1 && (
               <div className="space-y-5">
@@ -416,7 +419,9 @@ export function CreativeDNAPage({ onNavigate }: { onNavigate: (path: string) => 
                     <strong>Format:</strong> {preferredFormat} · {experienceLevel}
                   </p>
                 </div>
-                {error && <p className="text-xs text-[#FF6848]">{error}</p>}
+                <ExpandableSection isOpen={Boolean(error)}>
+                  {error && <p className="text-xs text-[#FF6848]">{error}</p>}
+                </ExpandableSection>
               </div>
             )}
           </motion.div>
@@ -425,37 +430,40 @@ export function CreativeDNAPage({ onNavigate }: { onNavigate: (path: string) => 
         {/* Navigation Controls */}
         <div className="mt-8 pt-5 border-t border-[#141414]/15 flex flex-wrap items-center justify-between gap-3">
           {step > 1 ? (
-            <button
+            <motion.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.97 }}
               onClick={() => goStep(step - 1)}
-              className="min-h-[48px] inline-flex items-center gap-2 border border-[#141414]/30 px-4 sm:px-5 text-xs sm:text-sm font-semibold"
+              className="min-h-[48px] inline-flex items-center gap-2 border border-[#141414]/30 px-4 sm:px-5 text-xs sm:text-sm font-semibold hover:border-[#141414] transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               Back
-            </button>
+            </motion.button>
           ) : (
             <div />
           )}
 
           {step < totalSteps ? (
-            <button
+            <motion.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.97 }}
               onClick={() => goStep(step + 1)}
               className="min-h-[48px] inline-flex items-center gap-2 bg-[#141414] px-5 sm:px-6 text-xs sm:text-sm font-bold text-[#D0FF24] hover:bg-[#6548F5] hover:text-[#F2EBDD] transition-colors"
             >
               Continue
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </motion.button>
           ) : (
-            <button
+            <motion.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.97 }}
               disabled={saving}
               onClick={handleSave}
               className="min-h-[48px] inline-flex items-center gap-2 bg-[#D0FF24] border border-[#141414] px-5 sm:px-6 text-xs sm:text-sm font-bold text-[#141414] hover:bg-[#141414] hover:text-[#D0FF24] transition-colors disabled:opacity-60"
             >
               <Sparkles className="w-4 h-4 shrink-0" />
               {saving ? 'Saving...' : 'Save & Open My Space'}
-            </button>
+            </motion.button>
           )}
         </div>
       </div>

@@ -9,6 +9,13 @@ import {
   Wrench,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  ExpandableSection,
+  MOTIVA_EASE,
+  MountStaggerGrid,
+  PanelReveal,
+  StaggerItem,
+} from '../components/MotionPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 import { MOTIVA_CHALLENGES } from '../server/seedData';
@@ -196,9 +203,11 @@ export function PlaygroundPage() {
           </div>
 
           <div className="mt-2 h-1.5 w-full bg-[#141414]/10 overflow-hidden">
-            <div
-              className="h-full bg-[#547B70] transition-all duration-300"
-              style={{ width: `${progressPct}%` }}
+            <motion.div
+              className="h-full bg-[#547B70]"
+              initial={false}
+              animate={{ width: `${progressPct}%` }}
+              transition={shouldReduce ? { duration: 0 } : { duration: 0.3, ease: MOTIVA_EASE }}
             />
           </div>
 
@@ -206,9 +215,10 @@ export function PlaygroundPage() {
             {activeChallenge.checklist.map((item, idx) => {
               const checked = currentProgress.completedChecklistIndices.includes(idx);
               return (
-                <button
+                <motion.button
                   key={idx}
                   type="button"
+                  whileTap={shouldReduce ? undefined : { scale: 0.985 }}
                   onClick={() => void toggleChecklistItem(idx)}
                   className={`w-full min-h-[48px] flex items-center gap-3 border p-3 text-left text-xs sm:text-sm transition-colors ${
                     checked
@@ -217,16 +227,27 @@ export function PlaygroundPage() {
                   }`}
                 >
                   <span
-                    className={`w-5 h-5 flex items-center justify-center border shrink-0 ${
+                    className={`w-5 h-5 flex items-center justify-center border shrink-0 transition-colors ${
                       checked
                         ? 'bg-[#547B70] border-[#547B70] text-white'
                         : 'border-[#141414]/40'
                     }`}
                   >
-                    {checked && <Check className="w-3.5 h-3.5" />}
+                    <AnimatePresence initial={false}>
+                      {checked && (
+                        <motion.span
+                          initial={shouldReduce ? false : { scale: 0.5, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          exit={shouldReduce ? { opacity: 0 } : { scale: 0.5, opacity: 0 }}
+                          transition={{ duration: 0.16, ease: MOTIVA_EASE }}
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </span>
                   <span className="min-w-0 break-words">{item}</span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -243,16 +264,27 @@ export function PlaygroundPage() {
               className="mt-1.5 w-full border border-[#141414]/25 p-3 text-sm"
             />
             <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-              <button
+              <motion.button
                 type="button"
+                whileTap={shouldReduce ? undefined : { scale: 0.97 }}
                 onClick={handleSaveNotes}
-                className="min-h-[44px] w-full sm:w-auto bg-[#141414] px-5 text-xs font-semibold text-[#F2EBDD] hover:bg-[#547B70]"
+                className="min-h-[44px] w-full sm:w-auto bg-[#141414] px-5 text-xs font-semibold text-[#F2EBDD] hover:bg-[#547B70] transition-colors"
               >
                 {session ? 'Save Notes' : 'Sign In / Demo Mode to Save'}
-              </button>
-              {saveFeedback && (
-                <span className="text-xs font-mono text-[#547B70]">{saveFeedback}</span>
-              )}
+              </motion.button>
+              <AnimatePresence>
+                {saveFeedback && (
+                  <motion.span
+                    initial={shouldReduce ? false : { opacity: 0, x: 6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.18 }}
+                    className="text-xs font-mono text-[#547B70]"
+                  >
+                    {saveFeedback}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </div>
@@ -274,21 +306,24 @@ export function PlaygroundPage() {
             placeholder="Optional: city, mood, or constraint..."
             className="flex-1 min-h-[48px] bg-[#222] border border-[#F2EBDD]/25 px-3.5 text-sm text-[#F2EBDD] placeholder:text-[#F2EBDD]/45 min-w-0"
           />
-          <button
+          <motion.button
             type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.97 }}
             onClick={handleBrainstorm}
             disabled={brainstorming}
-            className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#D0FF24] px-5 text-xs font-bold text-[#141414] hover:bg-[#F2EBDD] disabled:opacity-60 whitespace-nowrap"
+            className="min-h-[48px] inline-flex items-center justify-center gap-2 bg-[#D0FF24] px-5 text-xs font-bold text-[#141414] hover:bg-[#F2EBDD] disabled:opacity-60 whitespace-nowrap transition-colors"
           >
             <Sparkles className="w-4 h-4 shrink-0" />
             {brainstorming ? 'Brainstorming...' : 'Generate Ideas'}
-          </button>
+          </motion.button>
         </div>
-        {brainstormOutput && (
-          <div className="mt-4 pt-4 border-t border-[#F2EBDD]/15 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap text-[#F2EBDD]/90 break-words">
-            {brainstormOutput}
-          </div>
-        )}
+        <ExpandableSection isOpen={Boolean(brainstormOutput)}>
+          {brainstormOutput && (
+            <PanelReveal className="mt-4 pt-4 border-t border-[#F2EBDD]/15 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap text-[#F2EBDD]/90 break-words">
+              {brainstormOutput}
+            </PanelReveal>
+          )}
+        </ExpandableSection>
       </div>
     </div>
   );
@@ -325,70 +360,72 @@ export function PlaygroundPage() {
               transition={{ duration: 0.2 }}
               className="space-y-4"
             >
-              {challenges.map((ch, idx) => {
-                const prog = session?.playgroundProgress?.[ch.id];
-                const doneSteps = prog?.completedChecklistIndices?.length || 0;
-                const isDone = prog?.status === 'completed';
-                const isInProgress = prog?.status === 'in_progress';
-                const ctaLabel = isDone
-                  ? 'Review Challenge'
-                  : isInProgress
-                  ? 'Continue Challenge'
-                  : 'Start Challenge';
+              <MountStaggerGrid className="space-y-4">
+                {challenges.map((ch, idx) => {
+                  const prog = session?.playgroundProgress?.[ch.id];
+                  const doneSteps = prog?.completedChecklistIndices?.length || 0;
+                  const isDone = prog?.status === 'completed';
+                  const isInProgress = prog?.status === 'in_progress';
+                  const ctaLabel = isDone
+                    ? 'Review Challenge'
+                    : isInProgress
+                    ? 'Continue Challenge'
+                    : 'Start Challenge';
 
-                return (
-                  <article
-                    key={ch.id}
-                    className="border border-[#141414]/25 bg-white p-4 flex flex-col gap-3 min-w-0"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
-                      <span className="text-[#547B70] font-semibold">
-                        0{idx + 1} · {ch.discipline}
-                      </span>
-                      {isDone ? (
-                        <span className="inline-flex items-center gap-1 text-[#547B70] font-bold">
-                          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                          Completed
-                        </span>
-                      ) : isInProgress ? (
-                        <span className="text-[#6548F5] font-bold tabular-nums">
-                          In Progress ({doneSteps}/{ch.checklist.length})
-                        </span>
-                      ) : (
-                        <span className="text-[#141414]/55">Not Started</span>
-                      )}
-                    </div>
+                  return (
+                    <StaggerItem key={ch.id}>
+                      <article className="border border-[#141414]/25 bg-white p-4 flex flex-col gap-3 min-w-0">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+                          <span className="text-[#547B70] font-semibold">
+                            0{idx + 1} · {ch.discipline}
+                          </span>
+                          {isDone ? (
+                            <span className="inline-flex items-center gap-1 text-[#547B70] font-bold">
+                              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              Completed
+                            </span>
+                          ) : isInProgress ? (
+                            <span className="text-[#6548F5] font-bold tabular-nums">
+                              In Progress ({doneSteps}/{ch.checklist.length})
+                            </span>
+                          ) : (
+                            <span className="text-[#141414]/55">Not Started</span>
+                          )}
+                        </div>
 
-                    <div className="min-w-0">
-                      <h2 className="font-display text-lg font-extrabold leading-snug break-words">
-                        {ch.title}
-                      </h2>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#141414]/75 line-clamp-3 break-words">
-                        {ch.brief}
-                      </p>
-                    </div>
+                        <div className="min-w-0">
+                          <h2 className="font-display text-lg font-extrabold leading-snug break-words">
+                            {ch.title}
+                          </h2>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#141414]/75 line-clamp-3 break-words">
+                            {ch.brief}
+                          </p>
+                        </div>
 
-                    <div className="pt-2.5 border-t border-[#141414]/10 flex items-center justify-between gap-3">
-                      <span className="inline-flex items-center gap-1 text-xs font-mono text-[#141414]/70">
-                        <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        {ch.duration}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => openMobileDetail(ch.id)}
-                        className={`min-h-[44px] inline-flex items-center gap-1.5 px-4 text-xs font-bold transition-colors shrink-0 ${
-                          isInProgress
-                            ? 'bg-[#6548F5] text-[#F2EBDD]'
-                            : 'bg-[#141414] text-[#D0FF24]'
-                        }`}
-                      >
-                        {ctaLabel}
-                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
+                        <div className="pt-2.5 border-t border-[#141414]/10 flex items-center justify-between gap-3">
+                          <span className="inline-flex items-center gap-1 text-xs font-mono text-[#141414]/70">
+                            <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            {ch.duration}
+                          </span>
+                          <motion.button
+                            type="button"
+                            whileTap={shouldReduce ? undefined : { scale: 0.96 }}
+                            onClick={() => openMobileDetail(ch.id)}
+                            className={`min-h-[44px] inline-flex items-center gap-1.5 px-4 text-xs font-bold transition-colors shrink-0 ${
+                              isInProgress
+                                ? 'bg-[#6548F5] text-[#F2EBDD]'
+                                : 'bg-[#141414] text-[#D0FF24]'
+                            }`}
+                          >
+                            {ctaLabel}
+                            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          </motion.button>
+                        </div>
+                      </article>
+                    </StaggerItem>
+                  );
+                })}
+              </MountStaggerGrid>
             </motion.div>
           ) : (
             <motion.div
@@ -396,18 +433,19 @@ export function PlaygroundPage() {
               initial={shouldReduce ? false : { opacity: 0, x: 12 }}
               animate={{ opacity: 1, x: 0 }}
               exit={shouldReduce ? undefined : { opacity: 0, x: -12 }}
-              transition={{ duration: 0.22 }}
+              transition={{ duration: 0.22, ease: MOTIVA_EASE }}
               className="space-y-4"
             >
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#141414]/15">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={shouldReduce ? undefined : { scale: 0.96 }}
                   onClick={() => setMobileView('list')}
                   className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-bold text-[#141414]"
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                   All Challenges
-                </button>
+                </motion.button>
                 <span className="font-mono text-[11px] text-[#141414]/65">
                   Challenge {challenges.findIndex((c) => c.id === activeChallenge.id) + 1} of{' '}
                   {challenges.length}
@@ -427,9 +465,10 @@ export function PlaygroundPage() {
             const prog = session?.playgroundProgress?.[ch.id];
             const active = ch.id === activeChallenge.id;
             return (
-              <button
+              <motion.button
                 key={ch.id}
                 type="button"
+                whileTap={shouldReduce ? undefined : { scale: 0.985 }}
                 onClick={() => setActiveId(ch.id)}
                 className={`w-full text-left p-4 border transition-colors ${
                   active
@@ -457,12 +496,24 @@ export function PlaygroundPage() {
                 <p className={`mt-1 text-xs ${active ? 'text-[#F2EBDD]/70' : 'text-[#141414]/65'}`}>
                   {ch.duration} · MOTIVA Practice Exercise
                 </p>
-              </button>
+              </motion.button>
             );
           })}
         </div>
 
-        <div className="lg:col-span-8">{renderChallengeDetail()}</div>
+        <div className="lg:col-span-8 min-w-0">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeChallenge.id}
+              initial={shouldReduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={shouldReduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: MOTIVA_EASE }}
+            >
+              {renderChallengeDetail()}
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );

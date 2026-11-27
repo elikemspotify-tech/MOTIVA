@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, HelpCircle, Send } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ExpandableSection, PanelReveal } from '../components/MotionPrimitives';
 import { ReliabilityStamp } from '../components/ReliabilityBadge';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
@@ -7,6 +9,7 @@ import { Opportunity } from '../types/motiva';
 
 export function SubmitOpportunityPage({ onNavigate }: { onNavigate: (path: string) => void }) {
   const { session } = useAuth();
+  const shouldReduce = useReducedMotion();
   const [title, setTitle] = useState('');
   const [organisation, setOrganisation] = useState('');
   const [category, setCategory] = useState('Creative Open Calls');
@@ -72,64 +75,75 @@ export function SubmitOpportunityPage({ onNavigate }: { onNavigate: (path: strin
         </p>
       </div>
 
-      {result ? (
-        <div className="mt-6 border border-[#141414] bg-white p-6 space-y-4">
-          <ReliabilityStamp
-            status={result.opportunity.verificationStatus}
-            expiryStatus={result.opportunity.expiryStatus}
-          />
-          <h2 className="font-display text-2xl font-bold">{result.opportunity.title}</h2>
-          <p className="text-sm text-[#141414]/80">
-            {result.opportunity.verificationExplanation}
-          </p>
+      <AnimatePresence mode="wait" initial={false}>
+        {result ? (
+          <PanelReveal
+            key="submit-result"
+            className="mt-6 border border-[#141414] bg-white p-6 space-y-4"
+          >
+            <ReliabilityStamp
+              status={result.opportunity.verificationStatus}
+              expiryStatus={result.opportunity.expiryStatus}
+            />
+            <h2 className="font-display text-2xl font-bold">{result.opportunity.title}</h2>
+            <p className="text-sm text-[#141414]/80">
+              {result.opportunity.verificationExplanation}
+            </p>
 
-          <div className="border border-[#141414]/15 bg-[#F2EBDD]/60 p-4 text-xs sm:text-sm">
-            {result.disposition === 'published' ? (
-              <p className="flex items-center gap-2 font-semibold text-[#547B70]">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                Automatically published to MOTIVA public discovery ({result.opportunity.verificationStatus}).
-              </p>
-            ) : (
-              <p className="flex items-center gap-2 font-semibold text-[#FF6848]">
-                <HelpCircle className="w-4 h-4 shrink-0" />
-                Held in internal Editorial Desk queue because supporting external evidence was insufficient ({result.opportunity.verificationStatus}).
-              </p>
-            )}
-          </div>
+            <div className="border border-[#141414]/15 bg-[#F2EBDD]/60 p-4 text-xs sm:text-sm">
+              {result.disposition === 'published' ? (
+                <p className="flex items-center gap-2 font-semibold text-[#547B70]">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  Automatically published to MOTIVA public discovery ({result.opportunity.verificationStatus}).
+                </p>
+              ) : (
+                <p className="flex items-center gap-2 font-semibold text-[#FF6848]">
+                  <HelpCircle className="w-4 h-4 shrink-0" />
+                  Held in internal Editorial Desk queue because supporting external evidence was insufficient ({result.opportunity.verificationStatus}).
+                </p>
+              )}
+            </div>
 
-          <div className="flex flex-wrap gap-3">
-            {result.disposition === 'published' && (
-              <button
+            <div className="flex flex-wrap gap-3">
+              {result.disposition === 'published' && (
+                <motion.button
+                  type="button"
+                  whileTap={shouldReduce ? undefined : { scale: 0.97 }}
+                  onClick={() => onNavigate(`/opportunities/${result.opportunity.id}`)}
+                  className="min-h-[44px] inline-flex items-center gap-2 bg-[#141414] px-5 text-xs font-bold text-[#D0FF24] hover:bg-[#6548F5] hover:text-[#F2EBDD] transition-colors"
+                >
+                  View Published Listing
+                  <ArrowRight className="w-4 h-4" />
+                </motion.button>
+              )}
+              <motion.button
                 type="button"
-                onClick={() => onNavigate(`/opportunities/${result.opportunity.id}`)}
-                className="min-h-[44px] inline-flex items-center gap-2 bg-[#141414] px-5 text-xs font-bold text-[#D0FF24]"
+                whileTap={shouldReduce ? undefined : { scale: 0.97 }}
+                onClick={() => {
+                  setResult(null);
+                  setTitle('');
+                  setOrganisation('');
+                  setDescription('');
+                  setSourceUrl('');
+                  setApplicationUrl('');
+                  setDeadline('');
+                }}
+                className="min-h-[44px] border border-[#141414]/30 px-5 text-xs font-semibold hover:border-[#141414] transition-colors"
               >
-                View Published Listing
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setResult(null);
-                setTitle('');
-                setOrganisation('');
-                setDescription('');
-                setSourceUrl('');
-                setApplicationUrl('');
-                setDeadline('');
-              }}
-              className="min-h-[44px] border border-[#141414]/30 px-5 text-xs font-semibold"
-            >
-              Submit Another
-            </button>
-          </div>
-        </div>
-      ) : (
-        <form
-          onSubmit={handleSubmit}
-          className="mt-6 border border-[#141414]/20 bg-white p-5 sm:p-7 space-y-4"
-        >
+                Submit Another
+              </motion.button>
+            </div>
+          </PanelReveal>
+        ) : (
+          <motion.form
+            key="submit-form"
+            initial={shouldReduce ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={shouldReduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.2 }}
+            onSubmit={handleSubmit}
+            className="mt-6 border border-[#141414]/20 bg-white p-5 sm:p-7 space-y-4"
+          >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="block">
               <span className="text-xs font-mono uppercase text-[#141414]/70">
@@ -253,18 +267,22 @@ export function SubmitOpportunityPage({ onNavigate }: { onNavigate: (path: strin
             />
           </label>
 
-          {error && <p className="text-xs text-[#FF6848]">{error}</p>}
+          <ExpandableSection isOpen={Boolean(error)}>
+            {error && <p className="text-xs text-[#FF6848]">{error}</p>}
+          </ExpandableSection>
 
-          <button
+          <motion.button
             type="submit"
+            whileTap={shouldReduce ? undefined : { scale: 0.97 }}
             disabled={submitting}
             className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#141414] px-6 text-sm font-bold text-[#D0FF24] hover:bg-[#6548F5] hover:text-[#F2EBDD] transition-colors disabled:opacity-60"
           >
             <Send className="w-4 h-4 shrink-0" />
             {submitting ? 'Investigating with Gemini Search...' : 'Submit for Investigation'}
-          </button>
-        </form>
-      )}
+          </motion.button>
+          </motion.form>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

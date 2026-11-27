@@ -1,3 +1,5 @@
+import { motion, useReducedMotion } from 'motion/react';
+
 export function EditorialInfoPage({
   page,
   onNavigate,
@@ -5,6 +7,7 @@ export function EditorialInfoPage({
   page: 'about' | 'how-it-works' | 'contact' | 'privacy' | 'terms';
   onNavigate: (path: string) => void;
 }) {
+  const shouldReduce = useReducedMotion();
   const content: Record<
     typeof page,
     { kicker: string; title: string; paragraphs: string[] }
@@ -64,20 +67,22 @@ export function EditorialInfoPage({
         ))}
       </div>
       <div className="mt-8 pt-6 border-t border-[#141414]/15 flex flex-wrap gap-3">
-        <button
+        <motion.button
           type="button"
+          whileTap={shouldReduce ? undefined : { scale: 0.97 }}
           onClick={() => onNavigate('/discover')}
-          className="min-h-[44px] bg-[#141414] text-[#D0FF24] px-5 text-xs font-bold"
+          className="min-h-[44px] bg-[#141414] text-[#D0FF24] px-5 text-xs font-bold hover:bg-[#6548F5] hover:text-[#F2EBDD] transition-colors"
         >
           Explore Opportunities
-        </button>
-        <button
+        </motion.button>
+        <motion.button
           type="button"
+          whileTap={shouldReduce ? undefined : { scale: 0.97 }}
           onClick={() => onNavigate('/submit')}
-          className="min-h-[44px] border border-[#141414]/30 px-5 text-xs font-semibold"
+          className="min-h-[44px] border border-[#141414]/30 px-5 text-xs font-semibold hover:border-[#141414] transition-colors"
         >
           Submit an Opportunity
-        </button>
+        </motion.button>
       </div>
     </div>
   );

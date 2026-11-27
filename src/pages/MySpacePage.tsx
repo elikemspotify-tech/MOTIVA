@@ -11,6 +11,16 @@ import {
   Sparkles,
   UserCheck,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  EditorialReveal,
+  ExpandableSection,
+  MOTIVA_EASE,
+  MountStaggerGrid,
+  PanelReveal,
+  StaggerGrid,
+  StaggerItem,
+} from '../components/MotionPrimitives';
 import { OpportunityCard } from '../components/OpportunityCard';
 import { ReliabilityStamp } from '../components/ReliabilityBadge';
 import { useAuth } from '../context/AuthContext';
@@ -20,6 +30,7 @@ import { MatchmakerResult, Opportunity } from '../types/motiva';
 
 export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void }) {
   const { session, openAuthModal, loginDemoUser } = useAuth();
+  const shouldReduce = useReducedMotion();
   const [savedOpps, setSavedOpps] = useState<Opportunity[]>([]);
   const [recentOpps, setRecentOpps] = useState<Opportunity[]>([]);
   const [matches, setMatches] = useState<MatchmakerResult[]>([]);
@@ -112,29 +123,32 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <button
+            <motion.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.97 }}
               onClick={() => void loginDemoUser()}
               className="min-h-[48px] inline-flex items-center gap-2 bg-[#D0FF24] border border-[#141414] px-5 py-3 text-sm font-bold text-[#141414] hover:bg-[#141414] hover:text-[#D0FF24] transition-colors"
             >
               <UserCheck className="w-4 h-4" />
               Explore with Demo Account
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.97 }}
               onClick={() => onNavigate('/dna')}
               className="min-h-[48px] inline-flex items-center gap-2 bg-[#141414] px-5 py-3 text-sm font-semibold text-[#F2EBDD] hover:bg-[#6548F5] transition-colors"
             >
               <Sparkles className="w-4 h-4 text-[#D0FF24]" />
               Build Your Creative DNA
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.97 }}
               onClick={openAuthModal}
               className="min-h-[48px] inline-flex items-center border border-[#141414]/30 px-5 py-3 text-sm font-semibold"
             >
               Sign In Options
-            </button>
+            </motion.button>
           </div>
         </div>
       </div>
@@ -203,14 +217,15 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
               </p>
             )}
           </div>
-          <button
+          <motion.button
             type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.97 }}
             onClick={() => onNavigate('/dna')}
-            className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-[#F2EBDD]/35 px-4 py-2 text-xs font-semibold text-[#F2EBDD] hover:border-[#D0FF24] hover:text-[#D0FF24]"
+            className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-[#F2EBDD]/35 px-4 py-2 text-xs font-semibold text-[#F2EBDD] hover:border-[#D0FF24] hover:text-[#D0FF24] transition-colors"
           >
             <Edit3 className="w-4 h-4 shrink-0" />
             Edit Creative DNA
-          </button>
+          </motion.button>
         </div>
 
         {dna ? (
@@ -288,26 +303,29 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
               verified eligibility, with zero invented percentages.
             </p>
           </div>
-          <button
+          <motion.button
             type="button"
+            whileTap={shouldReduce ? undefined : { scale: 0.97 }}
             onClick={runMatchmaker}
             disabled={matching || !dna}
             className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#6548F5] px-5 text-xs sm:text-sm font-bold text-[#F2EBDD] hover:bg-[#141414] transition-colors disabled:opacity-50 whitespace-nowrap"
           >
             <Sparkles className="w-4 h-4 shrink-0" />
             {matching ? 'Analysing Fit...' : 'Match Real Opportunities'}
-          </button>
+          </motion.button>
         </div>
 
-        {matchError && <p className="mt-4 text-xs text-[#FF6848]">{matchError}</p>}
+        <ExpandableSection isOpen={Boolean(matchError)}>
+          {matchError && <p className="mt-4 text-xs text-[#FF6848]">{matchError}</p>}
+        </ExpandableSection>
 
-        {matches.length > 0 && (
-          <div className="mt-6 space-y-4 border-t border-[#141414]/15 pt-5">
-            {matches.map((m) => (
-              <div
-                key={m.opportunityId}
-                className="border border-[#141414]/20 bg-[#F2EBDD]/40 p-4 sm:p-5 space-y-3 min-w-0"
-              >
+        <AnimatePresence initial={false}>
+          {matches.length > 0 && (
+            <PanelReveal key="matchmaker-results" className="mt-6 border-t border-[#141414]/15 pt-5">
+              <MountStaggerGrid className="space-y-4">
+                {matches.map((m) => (
+                  <StaggerItem key={m.opportunityId}>
+                    <div className="border border-[#141414]/20 bg-[#F2EBDD]/40 p-4 sm:p-5 space-y-3 min-w-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <ReliabilityStamp status={m.verificationStatus} />
@@ -378,10 +396,13 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
                     </ul>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
+                    </div>
+                  </StaggerItem>
+                ))}
+              </MountStaggerGrid>
+            </PanelReveal>
+          )}
+        </AnimatePresence>
       </section>
 
       {/* Saved Opportunities & Upcoming Deadlines */}
@@ -395,7 +416,7 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
             <button
               type="button"
               onClick={() => onNavigate('/discover')}
-              className="min-h-[40px] text-xs font-semibold underline underline-offset-4"
+              className="min-h-[40px] text-xs font-semibold underline underline-offset-4 active:scale-[0.97] transition-transform"
             >
               Explore more
             </button>
@@ -407,11 +428,13 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
               their deadlines here.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {savedOpps.map((opp) => (
-                <OpportunityCard key={opp.id} opportunity={opp} onNavigate={onNavigate} compact />
+                <StaggerItem key={opp.id}>
+                  <OpportunityCard opportunity={opp} onNavigate={onNavigate} compact />
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerGrid>
           )}
         </section>
 
@@ -465,19 +488,25 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
                       </span>
                     </div>
                     <div className="h-1 w-full bg-[#141414]/10 overflow-hidden">
-                      <div className="h-full bg-[#547B70]" style={{ width: `${pct}%` }} />
+                      <motion.div
+                        className="h-full bg-[#547B70]"
+                        initial={false}
+                        animate={{ width: `${pct}%` }}
+                        transition={shouldReduce ? { duration: 0 } : { duration: 0.35, ease: MOTIVA_EASE }}
+                      />
                     </div>
                   </div>
                 );
               })}
             </div>
-            <button
+            <motion.button
               type="button"
+              whileTap={shouldReduce ? undefined : { scale: 0.97 }}
               onClick={() => onNavigate('/playground')}
               className="mt-4 w-full min-h-[44px] bg-[#141414] text-[#F2EBDD] text-xs font-semibold hover:bg-[#547B70] transition-colors"
             >
               Open Playground
-            </button>
+            </motion.button>
           </div>
 
           {recentOpps.length > 0 && (
@@ -505,95 +534,101 @@ export function MySpacePage({ onNavigate }: { onNavigate: (path: string) => void
       </div>
 
       {/* Growth Map (Practical Suggestions) */}
-      <section className="border border-[#141414]/20 bg-white p-4 sm:p-7 min-w-0">
-        <p className="font-mono text-xs uppercase tracking-widest text-[#547B70]">
-          Growth Map · Practical Suggestions
-        </p>
-        <h2 className="mt-1 font-display text-xl sm:text-2xl font-extrabold flex items-center gap-2">
-          <MapIcon className="w-5 h-5 text-[#547B70] shrink-0" />
-          Your Suggested Next Steps
-        </h2>
-        <p className="mt-1 text-xs sm:text-sm text-[#141414]/75">
-          Every milestone below is an actionable suggestion tailored to your Creative DNA—never a
-          fabricated programme or guaranteed outcome.
-        </p>
+      <EditorialReveal>
+        <section className="border border-[#141414]/20 bg-white p-4 sm:p-7 min-w-0">
+          <p className="font-mono text-xs uppercase tracking-widest text-[#547B70]">
+            Growth Map · Practical Suggestions
+          </p>
+          <h2 className="mt-1 font-display text-xl sm:text-2xl font-extrabold flex items-center gap-2">
+            <MapIcon className="w-5 h-5 text-[#547B70] shrink-0" />
+            Your Suggested Next Steps
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm text-[#141414]/75">
+            Every milestone below is an actionable suggestion tailored to your Creative DNA—never a
+            fabricated programme or guaranteed outcome.
+          </p>
 
-        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {growthSteps.map((item) => (
-            <div
-              key={item.step}
-              className="border border-[#141414]/20 bg-[#F2EBDD]/40 p-4 flex flex-col justify-between min-w-0"
-            >
-              <div>
-                <p className="font-mono text-xs font-bold text-[#6548F5]">{item.step}</p>
-                <p className="mt-1.5 font-display font-bold text-sm leading-snug break-words">
-                  {item.title}
-                </p>
-                <p className="mt-2 text-xs text-[#141414]/70 break-words">{item.note}</p>
-              </div>
-              <button
-                type="button"
-                onClick={item.action}
-                className="mt-4 min-h-[40px] text-left text-xs font-bold underline underline-offset-4 hover:text-[#6548F5]"
-              >
-                {item.actionLabel}
-              </button>
-            </div>
-          ))}
-        </div>
-      </section>
+          <StaggerGrid className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {growthSteps.map((item) => (
+              <StaggerItem key={item.step}>
+                <div className="h-full border border-[#141414]/20 bg-[#F2EBDD]/40 p-4 flex flex-col justify-between min-w-0">
+                  <div>
+                    <p className="font-mono text-xs font-bold text-[#6548F5]">{item.step}</p>
+                    <p className="mt-1.5 font-display font-bold text-sm leading-snug break-words">
+                      {item.title}
+                    </p>
+                    <p className="mt-2 text-xs text-[#141414]/70 break-words">{item.note}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={item.action}
+                    className="mt-4 min-h-[40px] text-left text-xs font-bold underline underline-offset-4 hover:text-[#6548F5] active:scale-[0.97] transition-transform"
+                  >
+                    {item.actionLabel}
+                  </button>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </section>
+      </EditorialReveal>
 
       {/* AI Creative Coach */}
-      <section className="border border-[#141414] bg-[#141414] text-[#F2EBDD] p-4 sm:p-7 min-w-0">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-mono text-xs uppercase tracking-widest text-[#D0FF24]">
-              Gemini Creative Coach
-            </p>
-            <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-[#D0FF24] shrink-0" />
-              Prepare Bios, Statements & Pitches Honestly
-            </h2>
+      <EditorialReveal>
+        <section className="border border-[#141414] bg-[#141414] text-[#F2EBDD] p-4 sm:p-7 min-w-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-mono text-xs uppercase tracking-widest text-[#D0FF24]">
+                Gemini Creative Coach
+              </p>
+              <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold flex items-center gap-2">
+                <MessageSquare className="w-5 h-5 text-[#D0FF24] shrink-0" />
+                Prepare Bios, Statements & Pitches Honestly
+              </h2>
+            </div>
+            <select
+              value={coachMode}
+              onChange={(e) => setCoachMode(e.target.value)}
+              aria-label="Coaching focus"
+              className="min-h-[46px] w-full sm:w-auto bg-[#222] border border-[#F2EBDD]/25 px-3 text-xs sm:text-sm text-[#F2EBDD]"
+            >
+              <option>Artist Bio</option>
+              <option>Personal Statement</option>
+              <option>Project Description</option>
+              <option>Portfolio Review</option>
+              <option>Creative Ideation</option>
+              <option>Interview Preparation</option>
+              <option>Application Preparation</option>
+            </select>
           </div>
-          <select
-            value={coachMode}
-            onChange={(e) => setCoachMode(e.target.value)}
-            aria-label="Coaching focus"
-            className="min-h-[46px] w-full sm:w-auto bg-[#222] border border-[#F2EBDD]/25 px-3 text-xs sm:text-sm text-[#F2EBDD]"
-          >
-            <option>Artist Bio</option>
-            <option>Personal Statement</option>
-            <option>Project Description</option>
-            <option>Portfolio Review</option>
-            <option>Creative Ideation</option>
-            <option>Interview Preparation</option>
-            <option>Application Preparation</option>
-          </select>
-        </div>
 
-        <form onSubmit={handleCoachSubmit} className="mt-4 space-y-3">
-          <textarea
-            value={coachPrompt}
-            onChange={(e) => setCoachPrompt(e.target.value)}
-            rows={3}
-            placeholder="Share your real projects, themes, or draft text. MOTIVA will never fabricate awards or credentials..."
-            className="w-full bg-[#222] border border-[#F2EBDD]/25 p-3.5 text-sm text-[#F2EBDD] placeholder:text-[#F2EBDD]/45"
-          />
-          <button
-            type="submit"
-            disabled={coaching || !coachPrompt.trim()}
-            className="min-h-[48px] w-full sm:w-auto bg-[#D0FF24] px-6 text-xs sm:text-sm font-bold text-[#141414] hover:bg-[#F2EBDD] transition-colors disabled:opacity-50"
-          >
-            {coaching ? 'Coaching...' : `Get ${coachMode} Guidance`}
-          </button>
-        </form>
+          <form onSubmit={handleCoachSubmit} className="mt-4 space-y-3">
+            <textarea
+              value={coachPrompt}
+              onChange={(e) => setCoachPrompt(e.target.value)}
+              rows={3}
+              placeholder="Share your real projects, themes, or draft text. MOTIVA will never fabricate awards or credentials..."
+              className="w-full bg-[#222] border border-[#F2EBDD]/25 p-3.5 text-sm text-[#F2EBDD] placeholder:text-[#F2EBDD]/45"
+            />
+            <motion.button
+              type="submit"
+              whileTap={shouldReduce ? undefined : { scale: 0.97 }}
+              disabled={coaching || !coachPrompt.trim()}
+              className="min-h-[48px] w-full sm:w-auto bg-[#D0FF24] px-6 text-xs sm:text-sm font-bold text-[#141414] hover:bg-[#F2EBDD] transition-colors disabled:opacity-50"
+            >
+              {coaching ? 'Coaching...' : `Get ${coachMode} Guidance`}
+            </motion.button>
+          </form>
 
-        {coachReply && (
-          <div className="mt-5 pt-5 border-t border-[#F2EBDD]/15 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap text-[#F2EBDD]/90 break-words">
-            {coachReply}
-          </div>
-        )}
-      </section>
+          <ExpandableSection isOpen={Boolean(coachReply)}>
+            {coachReply && (
+              <PanelReveal className="mt-5 pt-5 border-t border-[#F2EBDD]/15 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap text-[#F2EBDD]/90 break-words">
+                {coachReply}
+              </PanelReveal>
+            )}
+          </ExpandableSection>
+        </section>
+      </EditorialReveal>
     </div>
   );
 }
